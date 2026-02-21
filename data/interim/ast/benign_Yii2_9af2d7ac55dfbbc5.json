@@ -1,0 +1,1 @@
+{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Namespace", "name": {"nodeType": "Name", "name": "yiiunit\\framework\\di\\stubs"}, "stmts": [{"nodeType": "Stmt_Class", "attrGroups": [], "flags": 32, "name": {"nodeType": "Identifier", "name": "Color"}, "extends": {"nodeType": "Name", "name": "AbstractColor"}, "implements": [], "stmts": []}]}]}

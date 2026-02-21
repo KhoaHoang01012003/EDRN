@@ -1,0 +1,6 @@
+{
+    "name": "malwareadvance/edrn-prep",
+    "require": {
+        "nikic/php-parser": "^5.7"
+    }
+}

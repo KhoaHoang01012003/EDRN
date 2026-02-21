@@ -1,0 +1,1 @@
+{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Expression", "expr": {"nodeType": "Expr_FuncCall", "name": {"nodeType": "Name", "name": "do_action"}, "args": [{"nodeType": "Arg", "name": null, "value": {"nodeType": "Scalar_String", "value": "embed_footer"}, "byRef": false, "unpack": false}]}}, {"nodeType": "Stmt_InlineHTML", "value": "</body>\n</html>\n"}]}

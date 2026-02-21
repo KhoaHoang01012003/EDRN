@@ -1,0 +1,1 @@
+{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Namespace", "name": {"nodeType": "Name", "name": "yii\\base"}, "stmts": [{"nodeType": "Stmt_Interface", "attrGroups": [], "name": {"nodeType": "Identifier", "name": "Configurable"}, "extends": [], "stmts": []}]}]}

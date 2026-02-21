@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "malwareadvance-edrn-prep"
+version = "0.1.0"
+description = "Pre-EDRN pipeline for PHP webshell detection: ASTSM + opcode + Word2Vec"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "PyYAML>=6.0",
+  "gensim>=4.3.0",
+  "numpy>=1.24",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]

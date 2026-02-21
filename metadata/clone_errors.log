@@ -1,0 +1,1 @@
+benign,CraftCMS,https://github.com/craftcms/cms.git,clone_failed,Command '['git', 'clone', '--depth', '1', '--branch', 'main', 'https://github.com/craftcms/cms.git', '/mnt/d/MalwareAdvance/data/repos_cache/CraftCMS']' returned non-zero exit status 128.

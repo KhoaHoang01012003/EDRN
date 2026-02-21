@@ -1,0 +1,1 @@
+{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Nop"}, {"nodeType": "Stmt_InlineHTML", "value": "\n<!-- wp:pattern {\"slug\":\"twentytwentyfive/banner-intro-image\"} /-->\n<!-- wp:pattern {\"slug\":\"twentytwentyfive/grid-with-categories\"} /-->\n<!-- wp:pattern {\"slug\":\"twentytwentyfive/media-instagram-grid\"} /-->\n"}]}

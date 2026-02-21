@@ -1,0 +1,48 @@
+﻿project_root: .
+
+paths:
+  raw_data: data/raw
+  repos_cache: data/repos_cache
+  ast_dir: data/interim/ast
+  astsm_dir: data/interim/ast_simplified
+  opcode_dir: data/interim/opcodes
+  processed_dir: data/processed
+  metadata_csv: metadata/samples.csv
+  opcode_vocab: metadata/opcode_vocab.json
+  parse_error_log: metadata/parse_errors.log
+  clone_error_log: metadata/clone_errors.log
+  opcode_error_log: metadata/opcode_errors.log
+  opcode_stats: metadata/opcode_stats.json
+
+php_parser:
+  mode: php_parser  # php_parser|mock
+  php_bin: php
+  script_path: scripts/php/ast_dump.php
+
+opcode:
+  mode: vld  # vld|mock_astsm
+  php_bin: php
+  vld_flags:
+    - -dvld.active=1
+    - -dvld.execute=0
+    - -f
+
+dataset:
+  max_files_per_source: 0
+  strict_sources: false
+  # sources: override src/dataset/sources.py defaults if needed
+
+astsm:
+  enabled: true
+
+word2vec:
+  vector_size: 100
+  window: 5
+  min_count: 1
+  sg: 1
+  epochs: 20
+  workers: 2
+  seed: 42
+
+features:
+  max_len: 512

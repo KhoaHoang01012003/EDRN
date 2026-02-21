@@ -1,0 +1,1 @@
+{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Nop"}, {"nodeType": "Stmt_InlineHTML", "value": "<!-- wp:paragraph {\"metadata\":{\"bindings\":{\"content\":{\"source\":\"twentytwentyfive/format\"}}},\"fontSize\":\"small\"} -->\n<p class=\"has-small-font-size\"></p>\n<!-- /wp:paragraph -->\n"}]}

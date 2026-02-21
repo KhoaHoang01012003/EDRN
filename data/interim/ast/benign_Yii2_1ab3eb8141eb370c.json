@@ -1,0 +1,1 @@
+{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Return", "expr": {"nodeType": "Expr_Array", "items": [{"nodeType": "ArrayItem", "key": {"nodeType": "Scalar_String", "value": "The dog runs fast."}, "value": {"nodeType": "Scalar_String", "value": "The dog runs fast (en-150)."}, "byRef": false, "unpack": false}]}}]}
