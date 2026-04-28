@@ -1,0 +1,40 @@
+\documentclass[12pt,a4paper]{report}
+
+%================================================
+% PREAMBLE
+%================================================
+% Compile with XeLaTeX or LuaLaTeX
+\input{preamble/packages.tex}
+
+\begin{document}
+
+%================================================
+% FRONT MATTER
+%================================================
+\pagenumbering{roman}
+
+\input{frontmatter/titlepage}
+\input{frontmatter/acknowledgement}
+\input{frontmatter/toc_lists}
+\input{frontmatter/abstract_introduction}
+
+%================================================
+% MAIN CONTENT
+%================================================
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/chapter1}
+\input{chapters/chapter2}
+\input{chapters/chapter3}
+\input{chapters/chapter4}
+\input{UIT_latex_template_report/chapters/chapter5}
+\input{chapters/conclusion}
+
+%================================================
+% REFERENCES
+%================================================
+\appendix
+\input{references/references}
+
+\end{document}

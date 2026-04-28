@@ -35,6 +35,10 @@ def train_word2vec(cfg: dict, rows: list[dict[str, str]]) -> dict[str, str]:
         raise RuntimeError("No opcode sequences available for Word2Vec training")
 
     w2v_cfg = cfg["word2vec"]
+    print(
+        f"[train-word2vec] sentences={len(sentences)} vector_size={int(w2v_cfg.get('vector_size', 100))}",
+        flush=True,
+    )
     model = Word2Vec(
         sentences=sentences,
         vector_size=int(w2v_cfg.get("vector_size", 100)),
@@ -54,6 +58,7 @@ def train_word2vec(cfg: dict, rows: list[dict[str, str]]) -> dict[str, str]:
     freq = Counter(token for sent in sentences for token in sent)
     vocab_path.parent.mkdir(parents=True, exist_ok=True)
     vocab_path.write_text(json.dumps(dict(freq), ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[train-word2vec] saved_model={model_path}", flush=True)
 
     return {
         "model_path": str(model_path.relative_to(project_root)),

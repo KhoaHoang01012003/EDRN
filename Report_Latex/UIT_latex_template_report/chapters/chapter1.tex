@@ -1,0 +1,96 @@
+\chapter{Tổng quan về PHP Webshell và bài toán phát hiện}
+
+\section{Khái niệm webshell}
+Webshell là một đoạn mã hoặc tập tin script được đặt trên máy chủ web nhằm cho phép người điều khiển tương tác với máy chủ thông qua giao diện web. Trong trường hợp hợp pháp, các đoạn script trên máy chủ có thể được dùng để xử lý chức năng của website. Tuy nhiên, trong bối cảnh an toàn thông tin, thuật ngữ webshell thường được dùng để chỉ một loại mã độc được kẻ tấn công tải lên máy chủ sau khi khai thác thành công lỗ hổng của ứng dụng web hoặc cấu hình hệ thống.
+
+Sau khi webshell được đưa lên máy chủ, kẻ tấn công có thể truy cập nó thông qua trình duyệt hoặc công cụ gửi yêu cầu HTTP. Tùy theo chức năng được cài đặt, webshell có thể cho phép thực thi lệnh hệ thống, xem và chỉnh sửa tập tin, tải lên hoặc tải xuống dữ liệu, dò tìm thông tin cấu hình, kết nối cơ sở dữ liệu, hoặc tiếp tục mở rộng quyền kiểm soát trên hệ thống bị xâm nhập.
+
+Điểm nguy hiểm của webshell nằm ở chỗ nó thường hoạt động thông qua chính dịch vụ web hợp lệ của máy chủ. Vì vậy, lưu lượng truy cập đến webshell có thể dễ bị lẫn với lưu lượng HTTP/HTTPS thông thường. Ngoài ra, webshell thường có kích thước nhỏ, có thể được ngụy trang dưới dạng tập tin PHP, ASP, JSP hoặc ASPX hợp lệ, khiến việc phát hiện bằng cách quan sát thủ công hoặc dựa trên chữ ký đơn giản trở nên khó khăn.
+
+Trong phạm vi báo cáo này, webshell được hiểu là mã độc phía máy chủ được sử dụng để duy trì quyền truy cập trái phép và điều khiển máy chủ web từ xa. Đối tượng chính được tập trung tìm hiểu là \textbf{PHP webshell}, do PHP là một ngôn ngữ phổ biến trong phát triển ứng dụng web và cũng thường xuất hiện trong các nghiên cứu về phát hiện webshell.~\cite{ref1}. 
+
+
+\section{PHP webshell}
+
+PHP webshell là một dạng webshell được viết bằng ngôn ngữ PHP. Theo Li và cộng sự, webshell có thể được hiểu là một script phía máy chủ do kẻ tấn công tải lên nhằm duy trì quyền truy cập trên một máy chủ đã bị xâm nhập. Trong đó, PHP là một trong những ngôn ngữ phổ biến được sử dụng để xây dựng các script phía máy chủ, nên PHP webshell cũng trở thành một đối tượng thường gặp trong các nghiên cứu về phát hiện webshell~\cite{li2019shellbreaker}.
+
+Về bản chất, PHP webshell vẫn mang các đặc điểm chung của webshell, nhưng phần mã điều khiển được triển khai bằng cú pháp và các hàm của PHP. Sau khi xâm nhập thành công máy chủ web, kẻ tấn công có thể tải lên một script độc hại, sau đó truy cập script này để thực thi lệnh từ xa, thu thập thông tin hoặc đánh cắp dữ liệu trên máy chủ~\cite{xie2024phpwebshell}.
+
+Một PHP webshell có thể lợi dụng các tham số HTTP như \texttt{\$\_GET} hoặc \texttt{\$\_POST} để nhận dữ liệu từ bên ngoài. Dữ liệu này sau đó có thể được truyền vào các hàm có khả năng thực thi lệnh hoặc xử lý mã động trong PHP. Trong thực tế, các PHP webshell thường không được viết rõ ràng như các ví dụ đơn giản, mà có thể được làm rối mã, mã hóa chuỗi, chia nhỏ logic hoặc ngụy trang dưới dạng mã PHP hợp lệ để tránh bị phát hiện~\cite{xie2024phpwebshell}.
+
+Việc phát hiện PHP webshell gặp nhiều khó khăn vì mã PHP bình thường và mã PHP độc hại đôi khi có thể sử dụng cùng một cú pháp hoặc cùng một số hàm. Điểm khác biệt quan trọng nằm ở mục đích sử dụng, luồng xử lý và ngữ cảnh thực thi của chương trình. Do đó, các phương pháp hiện đại không chỉ phân tích từ khóa hoặc chữ ký, mà còn khai thác các đặc trưng sâu hơn như cây cú pháp trừu tượng, chuỗi opcode, đặc trưng cú pháp -- ngữ nghĩa hoặc mô hình học máy để nhận diện hành vi độc hại~\cite{li2019shellbreaker,xie2024phpwebshell}.
+
+Trong phạm vi đồ án này, PHP webshell được hiểu là một tập tin PHP độc hại được đặt trên máy chủ web nhằm cho phép kẻ tấn công thực thi lệnh, thao tác dữ liệu và duy trì quyền điều khiển trái phép đối với hệ thống.
+
+
+\section{Khó khăn trong phát hiện PHP webshell}
+
+Việc phát hiện PHP webshell là một bài toán khó do loại mã độc này thường có khả năng che giấu cao và dễ sử dụng trong các cuộc tấn công vào ứng dụng web. Theo tác giả trong ~\cite{xie2024phpwebshell}, webshell độc hại có đặc điểm là dễ triển khai và có tính ẩn mình cao, vì vậy chúng đã trở thành một trong những loại script tấn công phổ biến trong quá trình xâm nhập web.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{phposfucation.png}
+    \caption{Mẫu PHP code đã bị rối mã}
+    \label{fig:phposfucation}
+\end{figure}
+Một trong những khó khăn quan trọng là PHP webshell thường được kẻ tấn công làm rối mã hoặc che giấu nội dung để tránh bị phát hiện, ví dụ hình \ref{fig:phposfucation}. Các chuỗi trong mã PHP có thể được mã hóa, chia nhỏ hoặc biến đổi, trong khi lưu lượng giao tiếp cũng có thể được mã hóa nhằm vượt qua các thiết bị bảo mật truyền thống. Điều này khiến cho việc phát hiện dựa trên chữ ký, từ khóa hoặc quan sát trực tiếp mã nguồn trở nên kém hiệu quả hơn~\cite{xie2024phpwebshell}.
+
+Đối với các phương pháp phát hiện dựa trên opcode, vấn đề còn phức tạp hơn. Khi PHP webshell bị làm rối hoặc mã hóa, chuỗi opcode sinh ra có thể trở nên rất dài và chứa nhiều đặc trưng không liên quan đến hành vi độc hại. Những thành phần dư thừa này làm tăng nhiễu trong dữ liệu đầu vào và có thể làm giảm hiệu quả của mô hình phát hiện~\cite{xie2024phpwebshell}.
+
+Ngoài ra, nhiều nghiên cứu trước đây chủ yếu trích xuất đặc trưng trực tiếp từ chuỗi opcode. Cách tiếp cận này có thể đạt hiệu quả nhất định, nhưng vẫn gặp hạn chế khi chuỗi opcode quá dài hoặc chứa nhiều nhiễu. Đây là lý do bài báo được tìm hiểu trong báo cáo đề xuất bước đơn giản hóa cây cú pháp trừu tượng nhằm rút gọn độ dài và giảm nhiễu của chuỗi opcode trước khi đưa vào mô hình học sâu~\cite{xie2024phpwebshell}.
+
+Tóm lại, khó khăn trong phát hiện PHP webshell đến từ nhiều yếu tố như khả năng che giấu cao, kỹ thuật làm rối mã, mã hóa nội dung, chuỗi opcode dài và nhiễu, cũng như sự hạn chế của các phương pháp chỉ dựa trên đặc trưng opcode thô. Vì vậy, việc tiền xử lý và lựa chọn đặc trưng phù hợp đóng vai trò quan trọng trong việc nâng cao hiệu quả phát hiện PHP webshell.
+
+
+\section{Mục tiêu của bài toán phát hiện PHP webshell}
+
+Mục tiêu chính của bài toán phát hiện PHP webshell là xác định một tập tin PHP là mã nguồn hợp lệ hay là webshell độc hại. Nói cách khác, đây là một bài toán phân loại, trong đó đầu vào là mã PHP hoặc các đặc trưng được trích xuất từ mã PHP, còn đầu ra là nhãn phân loại cho biết mẫu đó thuộc nhóm bình thường hay độc hại.
+
+Trong bối cảnh an toàn hệ thống web, việc phát hiện chính xác PHP webshell có ý nghĩa quan trọng vì webshell thường được kẻ tấn công sử dụng sau khi xâm nhập máy chủ. Nếu webshell không được phát hiện kịp thời, kẻ tấn công có thể tiếp tục duy trì quyền truy cập trái phép, thực thi lệnh từ xa, thu thập thông tin hoặc đánh cắp dữ liệu trên máy chủ. Vì vậy, bài toán không chỉ yêu cầu mô hình có độ chính xác cao, mà còn cần giảm khả năng bỏ sót các mẫu webshell độc hại.
+
+Theo Xie và cộng sự ~\cite{xie2024phpwebshell}, các PHP webshell độc hại thường bị làm rối mã hoặc che giấu nội dung, làm cho chuỗi opcode sinh ra trở nên dài và chứa nhiều đặc trưng không liên quan. Điều này ảnh hưởng đến hiệu quả của các phương pháp phát hiện dựa trên opcode thô. Do đó, một mục tiêu quan trọng của bài toán là tìm được cách biểu diễn mã PHP sao cho vừa giữ lại các đặc trưng có ý nghĩa cho việc nhận diện webshell, vừa giảm bớt nhiễu và thông tin dư thừa.
+
+Trong bài báo được tìm hiểu, mục tiêu của phương pháp là cải thiện hiệu quả phát hiện PHP webshell bằng cách đơn giản hóa cây cú pháp trừu tượng trước khi trích xuất opcode. Sau đó, chuỗi opcode đã được xử lý được chuyển thành vector và đưa vào mô hình học sâu để phân loại. Cách tiếp cận này hướng đến việc giúp mô hình học được các đặc trưng quan trọng của webshell tốt hơn, đặc biệt trong trường hợp mã độc đã bị làm rối hoặc khi dữ liệu huấn luyện còn hạn chế.
+
+Tóm lại, mục tiêu của bài toán phát hiện PHP webshell trong phạm vi báo cáo này gồm ba điểm chính: nhận diện chính xác mã PHP độc hại, hạn chế bỏ sót webshell, và cải thiện chất lượng đặc trưng đầu vào để mô hình phát hiện hoạt động hiệu quả hơn.
+
+
+\section{Các nghiên cứu liên quan}
+
+Hình ~\ref{fig:webshell_pipeline} dưới đây trình bày về tổng quan một số hướng nghiên cứu trước đó trong bài toán phát hiện webshell. Theo tác giả, các nghiên cứu phát hiện webshell dựa trên trí tuệ nhân tạo có thể được phân loại theo nhiều góc nhìn khác nhau, bao gồm tiến trình phát triển theo thời gian, loại mô hình sử dụng và loại dữ liệu đầu vào được dùng cho phát hiện~\cite{ma2024webshellreview}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Hinh_1_ Development timeline of relevant research.png}
+    \caption{Timeline phát triển của các nghiên cứu liên quan}
+    \label{fig:webshell_pipeline}
+\end{figure}
+
+\subsection{Phân loại theo tiến trình phát triển}
+
+Tác giả chia quá trình phát triển của các phương pháp phát hiện webshell dựa trên AI thành ba giai đoạn chính: giai đoạn khởi đầu, giai đoạn phát triển ban đầu và giai đoạn phát triển chuyên sâu~\cite{ma2024webshellreview}. Ở giai đoạn khởi đầu, các nghiên cứu chủ yếu thử nghiệm những mô hình học máy hoặc học sâu đơn giản cho bài toán phát hiện webshell, chẳng hạn như CNN, LSTM, FastText, Random Forest, GBDT hoặc các phương pháp dựa trên N-gram và TF-IDF. Các phương pháp này đặt nền tảng cho hướng nghiên cứu sau này, nhưng vẫn còn hạn chế về bộ dữ liệu, cách trích xuất đặc trưng và khả năng tổng quát hóa.
+
+Từ khoảng năm 2019, lĩnh vực này bước vào giai đoạn phát triển mạnh hơn. Nhiều nghiên cứu không chỉ sử dụng mô hình phân loại đơn giản, mà bắt đầu tối ưu toàn bộ quy trình phát hiện, bao gồm tiền xử lý dữ liệu, trích xuất đặc trưng, biểu diễn dữ liệu và lựa chọn mô hình. Một số hướng tiêu biểu có thể kể đến như phân tích cú pháp và ngữ nghĩa của mã PHP, sử dụng opcode kết hợp TF-IDF, Word2vec, Bi-GRU, attention hoặc các mô hình ensemble learning~\cite{ma2024webshellreview}.
+
+Từ cuối năm 2021, các nghiên cứu bắt đầu chuyển sang giai đoạn phát triển chuyên sâu hơn, với sự xuất hiện của các mô hình mới như CodeBERT, các mô hình dựa trên attention, EDRN và các phương pháp xử lý dữ liệu đầu vào dài. Ở giai đoạn này, trọng tâm không chỉ nằm ở việc chọn một bộ phân loại tốt, mà còn nằm ở cách biểu diễn mã nguồn, cách giữ lại thông tin ngữ nghĩa và cách xử lý các mẫu webshell bị làm rối hoặc có độ dài lớn~\cite{ma2024webshellreview}.
+
+\subsection{Phân loại theo loại mô hình}
+
+Về loại mô hình, các nghiên cứu trước đây có thể được chia thành ba nhóm chính: phương pháp học máy truyền thống, phương pháp học sâu và mô hình lai. Các mô hình học máy truyền thống như SVM, Random Forest, Naive Bayes, Decision Tree hoặc GBDT thường cần đặc trưng được thiết kế thủ công. Ưu điểm của nhóm này là tương đối dễ triển khai, nhưng hiệu quả phụ thuộc nhiều vào chất lượng đặc trưng đầu vào.
+
+Các phương pháp học sâu như CNN, LSTM, GRU, Bi-GRU, Text-CNN hoặc EDRN có khả năng học đặc trưng tự động từ dữ liệu tốt hơn. Theo Ma và cộng sự, các nghiên cứu dựa trên học sâu chiếm phần lớn trong những công trình liên quan, cho thấy đây là một hướng phát triển quan trọng của bài toán phát hiện webshell~\cite{ma2024webshellreview}. Tuy nhiên, học sâu cũng có những hạn chế như yêu cầu dữ liệu đủ lớn, chi phí huấn luyện cao và có thể bị ảnh hưởng nếu dữ liệu đầu vào dài hoặc chứa nhiều nhiễu.
+
+Bên cạnh đó, một số nghiên cứu sử dụng mô hình lai hoặc ensemble learning bằng cách kết hợp nhiều bộ phân loại hoặc nhiều loại đặc trưng khác nhau. Cách tiếp cận này có thể cải thiện hiệu quả phát hiện, nhưng thường làm tăng độ phức tạp và chi phí tính toán của hệ thống.
+
+\subsection{Phân loại theo loại dữ liệu đầu vào}
+
+Một cách phân loại quan trọng khác là dựa trên loại dữ liệu được sử dụng để phát hiện webshell. Theo Ma và cộng sự, dữ liệu đầu vào trong các nghiên cứu có thể bao gồm mã nguồn, opcode hoặc bytecode, dữ liệu lưu lượng mạng, payload, log và một số dạng dữ liệu khác~\cite{ma2024webshellreview}. Trong đó, mã nguồn và opcode/bytecode là hai nhóm dữ liệu được sử dụng phổ biến hơn so với các loại dữ liệu còn lại.
+
+Các phương pháp dựa trên mã nguồn có ưu điểm là giữ được nhiều thông tin cú pháp và ngữ nghĩa của chương trình. Tuy nhiên, chúng có thể bị ảnh hưởng bởi kỹ thuật làm rối mã hoặc sự khác biệt giữa các ngôn ngữ script. Trong khi đó, opcode có định dạng đồng nhất hơn và giúp đơn giản hóa một số bước xử lý, nhưng có thể làm mất một phần thông tin quan trọng như tham số hoặc ngữ cảnh trong mã nguồn~\cite{ma2024webshellreview}.
+
+Đối với bài báo chính được tìm hiểu trong báo cáo này, hướng tiếp cận dựa trên cây cú pháp trừu tượng và opcode nằm trong nhóm phương pháp khai thác đặc trưng cấu trúc của mã PHP. Điểm khác biệt là bài báo không sử dụng trực tiếp opcode thô, mà thực hiện đơn giản hóa cây cú pháp trừu tượng trước khi trích xuất opcode, nhằm giảm độ dài và giảm nhiễu của chuỗi đầu vào.
+
+\subsection{Nhận xét chung}
+
+Từ các nghiên cứu liên quan, có thể thấy bài toán phát hiện webshell đã phát triển từ các phương pháp dựa trên đặc trưng thủ công và học máy truyền thống sang các mô hình học sâu và biểu diễn dữ liệu phức tạp hơn. Xu hướng chung là các nghiên cứu ngày càng chú ý nhiều hơn đến chất lượng biểu diễn đầu vào, khả năng giữ lại thông tin ngữ nghĩa và khả năng phát hiện các biến thể webshell mới.
+
+Tuy nhiên, các nghiên cứu hiện tại vẫn còn một số thách thức. Ma và cộng sự chỉ ra rằng việc lựa chọn biểu diễn dữ liệu phù hợp vẫn là vấn đề quan trọng, vì mỗi loại dữ liệu như mã nguồn, opcode hay lưu lượng mạng đều có ưu điểm và hạn chế riêng. Ngoài ra, các vấn đề như dữ liệu mất cân bằng, thiếu bộ dữ liệu chuẩn, dữ liệu huấn luyện nhỏ và xử lý webshell có độ dài lớn vẫn là những khó khăn đáng chú ý trong lĩnh vực này~\cite{ma2024webshellreview}. Những hạn chế này cũng cho thấy lý do vì sao các phương pháp tiền xử lý và trích xuất đặc trưng, chẳng hạn như ASTSM trong bài báo chính, có vai trò quan trọng trong việc nâng cao hiệu quả phát hiện PHP webshell.

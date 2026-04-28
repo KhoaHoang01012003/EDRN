@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from src.utils import ensure_dir
+from src.utils import build_php_command, ensure_dir
 
 
 class ASTParseError(RuntimeError):
@@ -39,12 +39,33 @@ def parse_php_to_ast(
     parser_script: Path,
     php_bin: str,
     mode: str = "php_parser",
+    timeout_s: int | None = None,
 ) -> dict[str, Any]:
     if mode == "mock":
         return _mock_ast_from_php(php_file.read_text(encoding="utf-8", errors="ignore"))
 
-    cmd = [php_bin, "-d", "display_errors=0", str(parser_script), str(php_file)]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    cmd = build_php_command(
+        php_bin,
+        [
+            "-d",
+            "display_errors=0",
+            "-d",
+            "vld.active=0",
+            "-d",
+            "vld.execute=0",
+            parser_script,
+            php_file,
+        ],
+        timeout_s=timeout_s,
+    )
+    proc = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout_s,
+    )
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout).strip()
         raise ASTParseError(f"AST parse failed for {php_file}: {err}")
@@ -69,11 +90,26 @@ def parse_php_to_ast(
     return data
 
 
+def _parse_php_to_ast_compat(
+    php_file: Path,
+    parser_script: Path,
+    php_bin: str,
+    mode: str,
+    timeout_s: int | None,
+) -> dict[str, Any]:
+    try:
+        return parse_php_to_ast(php_file, parser_script, php_bin, mode=mode, timeout_s=timeout_s)
+    except TypeError:
+        return parse_php_to_ast(php_file, parser_script, php_bin, mode=mode)
+
+
 def parse_ast_batch(cfg: dict, rows: list[dict[str, str]]) -> list[dict[str, str]]:
     project_root = Path(cfg["project_root"]).resolve()
     parser_script = project_root / cfg["php_parser"]["script_path"]
     php_bin = cfg["php_parser"]["php_bin"]
     mode = cfg["php_parser"].get("mode", "php_parser")
+    timeout_s = cfg["php_parser"].get("timeout_s")
+    progress_every = int(cfg.get("dataset", {}).get("progress_every", 250))
     ast_dir = ensure_dir(project_root / cfg["paths"]["ast_dir"])
 
     failed_log = project_root / cfg["paths"]["parse_error_log"]
@@ -81,17 +117,22 @@ def parse_ast_batch(cfg: dict, rows: list[dict[str, str]]) -> list[dict[str, str
     errors: list[str] = []
 
     updated = []
-    for row in rows:
+    total = len(rows)
+    for idx, row in enumerate(rows, start=1):
         sample_id = row["sample_id"]
         php_path = project_root / row["path_raw"]
         ast_path = ast_dir / f"{sample_id}.json"
         try:
-            ast = parse_php_to_ast(php_path, parser_script, php_bin, mode=mode)
+            ast = _parse_php_to_ast_compat(php_path, parser_script, php_bin, mode=mode, timeout_s=timeout_s)
             ast_path.write_text(json.dumps(ast, ensure_ascii=False), encoding="utf-8")
             row["path_ast"] = str(ast_path.relative_to(project_root))
         except Exception as exc:  # noqa: BLE001
+            row["path_ast"] = ""
             errors.append(f"{sample_id},{php_path},{exc}")
         updated.append(row)
+        if progress_every > 0 and (idx % progress_every == 0 or idx == total):
+            success = sum(1 for r in updated if r.get("path_ast"))
+            print(f"[parse-ast] progress={idx}/{total} success={success}", flush=True)
 
     failed_log.write_text("\n".join(errors), encoding="utf-8")
     return updated

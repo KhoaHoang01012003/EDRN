@@ -11,6 +11,7 @@ FIELDS = [
     "path_raw",
     "path_ast",
     "path_astsm",
+    "path_rewritten_php",
     "path_opcode",
 ]
 

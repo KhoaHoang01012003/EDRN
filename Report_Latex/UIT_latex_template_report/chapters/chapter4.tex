@@ -1,0 +1,362 @@
+\chapter{Thực nghiệm và kết quả}
+\section{Bộ dữ liệu}
+
+Trong phần thực nghiệm, bài báo sử dụng hai nhóm dữ liệu chính: nhóm mẫu PHP webshell độc hại và nhóm mã PHP bình thường. Nhóm dữ liệu webshell độc hại được thu thập từ bốn kho mã nguồn công khai trên GitHub, gồm JohnTroony, Xl7dev, Ysrc và BlackArch. Trong khi đó, nhóm dữ liệu bình thường được lấy từ ba dự án mã nguồn mở phổ biến là CraftCMS, WordPress và Yii2~\cite{xie2024phpwebshell}.
+
+Cụ thể, bộ dữ liệu webshell độc hại gồm 2,229 mẫu, trong đó Ysrc chiếm số lượng lớn nhất với 1,637 mẫu. Các nguồn còn lại gồm JohnTroony với 118 mẫu, Xl7dev với 281 mẫu và BlackArch với 193 mẫu. Đối với nhóm mã PHP bình thường, bài báo sử dụng tổng cộng 3,347 mẫu, bao gồm 1,191 mẫu từ CraftCMS, 1,160 mẫu từ WordPress và 996 mẫu từ Yii2.
+
+Việc sử dụng cả mẫu độc hại và mẫu bình thường giúp xây dựng bài toán phân loại nhị phân, trong đó mô hình cần xác định một tập tin PHP là mã hợp lệ hay PHP webshell độc hại. Tuy nhiên, do dữ liệu được thu thập chủ yếu từ các nguồn công khai, kết quả thực nghiệm cần được hiểu trong phạm vi bộ dữ liệu này và có thể cần đánh giá thêm nếu triển khai trong môi trường thực tế ~\cite{xie2024phpwebshell}.
+
+
+
+\subsection{Phân tích đặc điểm che giấu payload trong bộ dữ liệu}
+
+Trong bài toán phát hiện PHP webshell, đặc điểm của bộ dữ liệu không chỉ nằm ở số lượng mẫu độc hại và mẫu bình thường, mà còn nằm ở cách payload độc hại được che giấu trong mã PHP. Đối với webshell, payload thường không được viết trực tiếp dưới dạng dễ đọc. Thay vào đó, kẻ tấn công có thể mã hóa chuỗi, chia nhỏ nội dung, đảo chuỗi, nén dữ liệu, ghép chuỗi động hoặc truyền dữ liệu từ tham số HTTP vào các hàm xử lý nguy hiểm. Những kỹ thuật này làm cho mã nguồn trở nên khó phân tích bằng mắt thường và cũng làm giảm hiệu quả của các phương pháp phát hiện dựa trên chữ ký đơn giản.
+
+
+
+\begin{table}[H]
+\centering
+\caption{Thông tin về kỹ thuật che giấu trong bộ dữ liệu theo nội dung công bố của bài báo}
+\label{tab:obfuscation_dataset}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|c|c|c|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nguồn dữ liệu} 
+& \textbf{Số mẫu công bố} 
+& \textbf{Số mẫu thực nghiệm} 
+& \textbf{Tỷ lệ} 
+& \textbf{Thống kê chiến lược che giấu} \\
+\hline
+JohnTroony & 118 & 118 & 5.29\% & Không công bố chi tiết \\
+\hline
+Xl7dev & 281 & 281 & 12.61\% & Không công bố chi tiết \\
+\hline
+Ysrc & 1,637 & 1,637 & 73.44\% & Không công bố chi tiết \\
+\hline
+BlackArch & 193 & 193 & 8.66\% & Không công bố chi tiết \\
+\hline
+\textbf{Tổng} & \textbf{2,229} & \textbf{2,229} & \textbf{100\%} & Paper chỉ phân tích ở mức tổng quát \\
+\hline
+\end{tabularx}
+\end{table}
+
+Như thể hiện trong Bảng~\ref{tab:obfuscation_dataset}, bài báo công bố số lượng mẫu theo từng nguồn dữ liệu, nhưng không công bố chi tiết mỗi nguồn có bao nhiêu mẫu sử dụng các kỹ thuật như \textit{encoding}, \textit{compression}, \textit{string transformation} hoặc \textit{dynamic execution}. Vì vậy, trong phạm vi báo cáo này, các tỷ lệ trong bảng chỉ phản ánh tỷ trọng mẫu theo nguồn dataset, không phải tỷ lệ kỹ thuật che giấu payload.
+
+Tuy nhiên, việc paper không thống kê chi tiết chiến lược che giấu không có nghĩa là yếu tố này không quan trọng. Ngược lại, chính vấn đề payload bị che giấu là một trong những lý do chính khiến bài báo đề xuất ASTSM nổi bật hơn những phương pháp nghiên cứu khác. Các tác giả cho rằng PHP webshell thường được làm rối chuỗi và có thể mã hóa lưu lượng giao tiếp để vượt qua thiết bị bảo mật. Khi đó, chuỗi opcode sinh ra từ mã PHP có thể trở nên quá dài và chứa nhiều đặc trưng không liên quan, làm ảnh hưởng đến hiệu quả phát hiện~\cite{xie2024phpwebshell}.
+
+Trong thực tế, nếu muốn phân tích sâu hơn về payload bị che giấu, có thể thống kê mã PHP theo các nhóm kỹ thuật như trong Bảng~\ref{tab:possible_obfuscation_tactics}. Đây không phải là kết quả thống kê trực tiếp từ bài báo, mà là khung phân tích có thể dùng nếu tiếp tục tải lại các repository gốc và quét mã nguồn.
+
+\begin{table}[H]
+\centering
+\caption{Nhóm kỹ thuật che giấu có thể thống kê từ mã PHP}
+\label{tab:possible_obfuscation_tactics}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nhóm kỹ thuật} & \textbf{Dấu hiệu/hàm thường gặp} \\
+\hline
+Encoding/Decoding 
+& \texttt{base64\_decode}, \texttt{base64\_encode}, \texttt{urldecode}, \texttt{urlencode} \\
+\hline
+String transformation 
+& \texttt{strrev}, \texttt{str\_rot13}, \texttt{str\_replace}, \texttt{substr}, \texttt{chr}, \texttt{ord} \\
+\hline
+\makecell[l]{Compression/\\Decompression}
+& \texttt{gzinflate}, \texttt{gzdeflate}, \texttt{gzcompress}, \texttt{gzuncompress} \\
+\hline
+Dynamic execution 
+& \texttt{eval}, \texttt{assert}, \texttt{preg\_replace}, \texttt{create\_function} \\
+\hline
+Command execution 
+& \texttt{system}, \texttt{exec}, \texttt{shell\_exec}, \texttt{passthru}, \texttt{popen}, \texttt{proc\_open} \\
+\hline
+External input 
+& \texttt{\$\_GET}, \texttt{\$\_POST}, \texttt{\$\_REQUEST}, \texttt{\$\_COOKIE}, \texttt{\$\_SERVER} \\
+\hline
+File operation 
+& \texttt{fopen}, \texttt{fwrite}, \texttt{file\_put\_contents}, \texttt{unlink}, \texttt{move\_uploaded\_file} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Các nhóm kỹ thuật trong Bảng~\ref{tab:possible_obfuscation_tactics} có thể được hiểu như sau. Nhóm \textit{Encoding/Decoding} thường được dùng để che giấu chuỗi lệnh hoặc payload thật sự bằng cách mã hóa nội dung dưới dạng khác, ví dụ Base64 hoặc URL encoding. Nhóm \textit{String transformation} làm thay đổi hình thức của chuỗi, chẳng hạn đảo chuỗi, thay thế ký tự, cắt ghép chuỗi hoặc tạo chuỗi từ mã ASCII. Nhóm \textit{Compression/Decompression} thường dùng để nén payload rồi chỉ giải nén khi thực thi. Nhóm \textit{Dynamic execution} là nhóm nguy hiểm vì có thể biến chuỗi được tạo ra trong quá trình chạy thành mã PHP được thực thi. Nhóm \textit{Command execution} liên quan trực tiếp đến khả năng thực thi lệnh hệ thống. Ngoài ra, nhóm \textit{External input} cho thấy webshell có thể nhận lệnh từ request của người dùng, còn nhóm \textit{File operation} cho phép đọc, ghi, tải lên hoặc xóa tập tin trên máy chủ.
+
+Đối với chủ đề của báo cáo, điểm đáng chú ý là các kỹ thuật che giấu này có thể làm thay đổi đáng kể biểu diễn opcode. Một đoạn payload đơn giản sau khi được mã hóa, nén hoặc chia nhỏ có thể sinh ra nhiều opcode trung gian phục vụ việc khôi phục payload trước khi thực thi. Điều này làm chuỗi opcode dài hơn và chứa nhiều thao tác không trực tiếp phản ánh hành vi độc hại cuối cùng. Vì vậy, nếu mô hình học sâu xử lý trực tiếp chuỗi opcode thô, nó có thể phải học trên dữ liệu nhiều nhiễu.
+
+Từ góc nhìn này, ASTSM có vai trò quan trọng vì nó xử lý mã PHP ở mức cây cú pháp trừu tượng trước khi trích xuất opcode. Thay vì chỉ tìm các từ khóa nguy hiểm trong mã nguồn, ASTSM cố gắng rút gọn những thành phần dư thừa, thay thế biến bằng giá trị đã biết và xử lý một số hàm mã hóa, giải mã hoặc xử lý chuỗi nằm trong danh sách cho phép. Nhờ vậy, chuỗi opcode sau xử lý có thể ngắn hơn, ít nhiễu hơn và tập trung hơn vào những thao tác có ý nghĩa cho việc phát hiện webshell.
+
+Do bài báo không công bố thống kê chi tiết từng tactic che giấu theo dataset, báo cáo không đưa ra tỷ lệ phần trăm cho từng kỹ thuật như \texttt{base64\_decode}, \texttt{eval} hay \texttt{gzinflate}. Để có số liệu này, cần thực hiện thêm một bước phân tích thực nghiệm riêng: tải lại các repository gốc, chuẩn hóa tập tin PHP, xây dựng danh sách dấu hiệu theo từng nhóm tactic và quét toàn bộ mẫu để thống kê số lượng/tỷ lệ xuất hiện. Đây có thể được xem là một hướng mở rộng phù hợp nếu tiếp tục phát triển đề tài sau báo cáo môn học.
+
+\section{Môi trường thực nghiệm}
+
+\subsection{Môi trường phần mềm trong bài báo gốc}
+
+Trong phần thực nghiệm, bài báo của Xie và cộng sự chỉ công bố môi trường phần mềm dùng để xây dựng và đánh giá mô hình, bao gồm Ubuntu phiên bản 20.04, Keras phiên bản 2.3.1, TensorFlow phiên bản 1.15.0, Python phiên bản 3.6 và Numpy phiên bản 1.19.2~\cite{xie2024phpwebshell}. Đây là ngăn xếp thực nghiệm phục vụ trực tiếp cho quá trình huấn luyện và đánh giá mô hình EDRN trên chuỗi opcode đã được xử lý bởi ASTSM. Bài báo không nêu chi tiết cấu hình phần cứng cụ thể như CPU, GPU hay dung lượng bộ nhớ, do đó phần có thể đối chiếu một cách chắc chắn chủ yếu là môi trường phần mềm và chuỗi công cụ xử lý dữ liệu.
+
+Từ mô tả của bài báo có thể thấy môi trường thực nghiệm được tổ chức theo đúng pipeline mà tác giả đề xuất: mã PHP được phân tích thành AST, AST được đơn giản hóa bằng ASTSM, chuỗi opcode được trích xuất, sau đó Word2vec biến đổi opcode sequence thành vector để làm đầu vào cho EDRN. Như vậy, vai trò của môi trường thực nghiệm trong bài báo không chỉ là nơi chạy mô hình học sâu, mà còn là nơi hiện thực toàn bộ chuỗi tiền xử lý trước khi huấn luyện~\cite{xie2024phpwebshell}.
+
+\subsection{Môi trường tái hiện trong đồ án}
+
+Trong quá trình tái hiện công trình này, môi trường chạy chính của đồ án được tổ chức theo hướng kết hợp giữa Windows và WSL Ubuntu, trong đó WSL Ubuntu được ưu tiên cho các bước tiền xử lý cần hệ sinh thái PHP và công cụ dòng lệnh kiểu Linux. Lựa chọn này xuất phát từ đặc thù của pipeline: bước phân tích cú pháp AST cần PHP CLI và thư viện PHP-Parser, bước trích xuất opcode cần phần mở rộng VLD của PHP, còn các bước huấn luyện Word2vec và xây dựng đặc trưng được triển khai bằng Python. Vì vậy, môi trường của đồ án không chỉ là một môi trường học sâu đơn thuần mà là một môi trường hỗn hợp giữa PHP toolchain và Python toolchain.
+
+Script thiết lập môi trường của đồ án cài đặt các thành phần nền tảng gồm \texttt{python3}, \texttt{python3-pip}, \texttt{python3-venv}, \texttt{php-cli}, \texttt{php-dev}, \texttt{php-pear}, \texttt{composer}, \texttt{git} và \texttt{build-essential}. Trên nền đó, phần mở rộng VLD được cài thông qua PECL, còn thư viện \texttt{nikic/php-parser} được cài qua Composer để phục vụ bước phân tích AST. Ở phía Python, dự án sử dụng môi trường ảo riêng và các thư viện chính như \texttt{PyYAML}, \texttt{gensim}, \texttt{numpy}, \texttt{Flask}; riêng phần huấn luyện EDRN trong repo hiện tại được hiện thực bằng \texttt{PyTorch}. Điều này cho thấy bản tái hiện của đồ án bám sát pipeline của bài báo về mặt thuật toán và luồng xử lý, nhưng khác bài báo ở lựa chọn framework học sâu dùng để cài đặt mô hình.
+
+Một điểm cần nhấn mạnh là sự khác biệt giữa ``môi trường của bài báo'' và ``môi trường của đồ án'' không đồng nghĩa với thay đổi bản chất phương pháp. Bài báo gốc sử dụng Keras/TensorFlow để hiện thực EDRN, trong khi mã nguồn của đồ án dùng PyTorch để cài đặt lại đơn vị EDRN và bộ phân loại chuỗi. Tuy nhiên, các thành phần cốt lõi của mô hình vẫn được giữ theo hướng mà bài báo mô tả, đặc biệt là việc mô hình hóa EDRN theo hai tham số $N$ và $M$, trong đó mặc định huấn luyện của repo hiện tại sử dụng $N=35$ và $M=6$, cũng là cấu hình mà bài báo ghi nhận cho kết quả tốt trong các thực nghiệm so sánh~\cite{xie2024phpwebshell}.
+
+\subsection{Chuỗi công cụ thực nghiệm trong pipeline của đồ án}
+
+Chuỗi công cụ thực nghiệm của đồ án được xây dựng bám sát framework tổng thể của bài báo. Ở bước đầu tiên, mã nguồn PHP được chuyển thành AST bằng \texttt{PHP-Parser}. Tiếp theo, ASTSM được thực hiện theo hướng \texttt{php\_rewrite}, tức là cây sau đơn giản hóa được chuyển ngược thành mã PHP đã rút gọn để công cụ VLD có thể tiếp tục phân rã ra opcode. Cách tổ chức này phù hợp với thực tế triển khai, vì VLD hoạt động trên mã PHP đầu vào và cho phép thu được chuỗi opcode gần với đường thực thi mà hệ thống huấn luyện sử dụng.
+
+Sau bước trích xuất opcode, dự án dùng Word2vec để học biểu diễn vector cho các token opcode. Cấu hình hiện tại của pipeline giữ số chiều vector bằng 100, đúng với thiết lập được nêu trong bài báo, đồng thời sử dụng các tham số thực thi như cửa sổ ngữ cảnh, số epoch và seed cố định để đảm bảo tính lặp lại của thí nghiệm. Kết quả sau đó được đóng gói thành tensor đặc trưng tuần tự trong tệp \texttt{.npz}, là đầu vào trực tiếp cho giai đoạn huấn luyện EDRN.
+
+Ở mức tổ chức thực thi, pipeline của đồ án cũng được tách thành các bước rõ ràng gồm: chuẩn bị dữ liệu, phân tích AST, đơn giản hóa ASTSM, trích xuất opcode, huấn luyện Word2vec và xây dựng đặc trưng đầu vào cho EDRN. Thiết kế này có hai ý nghĩa. Thứ nhất, nó giúp việc kiểm thử và theo dõi lỗi ở từng giai đoạn được minh bạch hơn. Thứ hai, nó cho phép đối chiếu trực tiếp ảnh hưởng của ASTSM lên chiều dài opcode sequence và lên chất lượng đặc trưng trước khi đi vào mô hình học sâu, đúng với mục tiêu mà bài báo đặt ra khi đề xuất ASTSM~\cite{xie2024phpwebshell}.
+
+\subsection{Ý nghĩa của việc đối chiếu môi trường}
+
+Việc trình bày tách biệt giữa môi trường phần mềm của bài báo gốc và môi trường tái hiện trong đồ án là cần thiết để tránh hiểu sai rằng mọi sai khác trong kết quả đều đến từ mô hình. Trên thực tế, bài báo và bản tái hiện hiện tại chia sẻ cùng một tư tưởng thuật toán: dùng ASTSM để rút gọn và khử nhiễu chuỗi opcode, dùng Word2vec để biến đổi chuỗi opcode thành vector, rồi dùng EDRN để thực hiện phân loại. Tuy nhiên, khác biệt về framework cài đặt, cách tổ chức pipeline, phiên bản thư viện và điều kiện chạy thực tế có thể ảnh hưởng đến tốc độ xử lý, khả năng tái lập và đôi khi cả chất lượng cuối cùng của mô hình.
+
+Do đó, trong phần thực nghiệm của luận văn này, các kết quả cần được hiểu trong hai lớp: lớp thứ nhất là kết quả công bố trong bài báo gốc trên môi trường Ubuntu 20.04 với Keras/TensorFlow; lớp thứ hai là kết quả tái hiện của đồ án trên môi trường triển khai hiện tại, với pipeline tiền xử lý được xây dựng theo paper và mô hình EDRN được hiện thực lại trong repo. Cách tách bạch này giúp việc đánh giá mức độ bám sát công trình gốc được trung thực hơn, đồng thời phản ánh đúng giá trị kỹ thuật của quá trình tái hiện.
+
+\section{Các thước đo đánh giá}
+
+Để đánh giá hiệu quả của mô hình phát hiện PHP webshell, bài báo sử dụng các thước đo phổ biến trong bài toán phân loại, gồm \textit{accuracy}, \textit{recall}, \textit{F1-score} và \textit{loss}. Các thước đo này được tính dựa trên ma trận nhầm lẫn, trong đó:
+
+\begin{itemize}
+    \item \textbf{TP} (\textit{True Positive}): số mẫu webshell độc hại được dự đoán đúng là webshell.
+    \item \textbf{TN} (\textit{True Negative}): số mẫu PHP bình thường được dự đoán đúng là bình thường.
+    \item \textbf{FP} (\textit{False Positive}): số mẫu PHP bình thường bị dự đoán nhầm là webshell.
+    \item \textbf{FN} (\textit{False Negative}): số mẫu webshell độc hại bị dự đoán nhầm là bình thường.
+\end{itemize}
+
+\subsection{Accuracy}
+
+Accuracy cho biết tỷ lệ dự đoán đúng trên toàn bộ tập dữ liệu. Chỉ số này được tính bằng tổng số mẫu dự đoán đúng chia cho tổng số mẫu được đánh giá.
+
+\begin{equation}
+Accuracy = \frac{TP + TN}{TP + TN + FP + FN}
+\end{equation}
+
+Accuracy càng cao thì mô hình càng dự đoán đúng nhiều mẫu. Tuy nhiên, trong bài toán phát hiện mã độc, nếu dữ liệu bị mất cân bằng, accuracy cao chưa chắc phản ánh đầy đủ khả năng phát hiện mẫu độc hại. Vì vậy, cần xem thêm các chỉ số khác như recall và F1-score.
+
+\subsection{Recall}
+
+Recall cho biết khả năng phát hiện đúng các mẫu webshell độc hại trong tổng số mẫu webshell thật sự có trong dữ liệu. Công thức tính recall như sau:
+
+\begin{equation}
+Recall = \frac{TP}{TP + FN}
+\end{equation}
+
+Trong bài toán phát hiện PHP webshell, recall là chỉ số rất quan trọng. Nếu recall thấp, nghĩa là mô hình bỏ sót nhiều webshell độc hại. Đây là rủi ro nghiêm trọng vì một webshell bị bỏ sót có thể giúp kẻ tấn công tiếp tục duy trì quyền truy cập trái phép trên máy chủ.
+
+\subsection{Precision}
+
+Precision cho biết trong số các mẫu được mô hình dự đoán là webshell, có bao nhiêu mẫu thật sự là webshell. Công thức tính precision như sau:
+
+\begin{equation}
+Precision = \frac{TP}{TP + FP}
+\end{equation}
+
+Precision cao cho thấy mô hình ít cảnh báo nhầm các tập tin PHP bình thường thành webshell. Điều này có ý nghĩa thực tế vì nếu số lượng cảnh báo sai quá lớn, người quản trị sẽ mất nhiều thời gian kiểm tra và có thể giảm niềm tin vào hệ thống phát hiện.
+
+\subsection{F1-score}
+
+F1-score là thước đo cân bằng giữa precision và recall. Chỉ số này thường được sử dụng khi cần đánh giá đồng thời khả năng phát hiện đúng mẫu độc hại và khả năng hạn chế cảnh báo sai.
+
+\begin{equation}
+F1 = 2 \times \frac{Precision \times Recall}{Precision + Recall}
+\end{equation}
+
+F1-score càng cao cho thấy mô hình càng cân bằng tốt giữa việc phát hiện webshell và hạn chế cảnh báo nhầm.
+
+\subsection{Loss}
+
+Loss phản ánh mức độ sai khác giữa kết quả dự đoán của mô hình và nhãn thực tế. Trong quá trình huấn luyện, mô hình cố gắng giảm giá trị loss để cải thiện khả năng dự đoán.
+
+Khác với accuracy, recall và F1-score, loss không chỉ phản ánh kết quả đúng hoặc sai, mà còn phản ánh mức độ tự tin của mô hình khi đưa ra dự đoán. Loss càng thấp thường cho thấy mô hình học tốt hơn và dự đoán ổn định hơn.
+
+Tóm lại, trong báo cáo này, accuracy được dùng để đánh giá độ chính xác tổng thể, recall được dùng để đánh giá khả năng phát hiện webshell độc hại, F1-score dùng để cân bằng giữa phát hiện đúng và cảnh báo sai, còn loss dùng để theo dõi mức độ sai lệch của mô hình trong quá trình huấn luyện và đánh giá.
+
+
+\section{Ảnh hưởng của ASTSM}
+
+\subsection{Vai trò của ASTSM trong pipeline phát hiện}
+
+Trong công trình của Xie và cộng sự, ASTSM không được xem như một bước tiền xử lý phụ trợ đơn thuần, mà là thành phần trung tâm giúp cải thiện chất lượng đặc trưng đầu vào cho mô hình phát hiện. Ý tưởng cốt lõi của tác giả là chuỗi opcode sinh ra từ PHP webshell thường quá dài và chứa nhiều thành phần không liên quan do ảnh hưởng của các kỹ thuật obfuscation và che giấu chuỗi. Nếu mô hình học sâu phải làm việc trực tiếp trên chuỗi opcode thô, nó sẽ phải học đồng thời cả tín hiệu hữu ích lẫn nhiễu, từ đó làm suy giảm hiệu quả phát hiện. ASTSM được đề xuất để can thiệp ở tầng AST nhằm rút gọn và làm sạch biểu diễn trước khi opcode được trích xuất~\cite{xie2024phpwebshell}.
+
+Xét theo cấu trúc toàn bộ phương pháp, ASTSM nằm giữa bước phân tích cú pháp bằng PHP-Parser và bước trích xuất opcode bằng VLD. Điều này có nghĩa là ảnh hưởng của ASTSM không được đánh giá ở mức hình thức mã nguồn, mà được đánh giá thông qua tác động của nó lên chuỗi opcode và sau đó lên hiệu năng của các mô hình học tuần tự. Cách đánh giá này phù hợp với mục tiêu của bài báo, vì đích cuối cùng của ASTSM là tạo ra đầu vào tốt hơn cho khâu phát hiện webshell chứ không phải chỉ tạo ra một AST ngắn hơn về mặt cấu trúc~\cite{xie2024phpwebshell}.
+
+\subsection{Ảnh hưởng của ASTSM lên độ dài chuỗi opcode}
+
+Phần thực nghiệm trong bài báo cho thấy ASTSM có tác động trực tiếp và định lượng được lên độ dài của chuỗi opcode webshell. Tác giả cho biết trong tập dữ liệu webshell độc hại, khoảng 75\% chuỗi opcode có độ dài nằm trong khoảng từ 0 đến 1{,}000. Sau khi áp dụng ASTSM, độ dài của 1{,}479 chuỗi opcode webshell đã thay đổi, trong đó hơn một nửa số chuỗi này được rút ngắn trên 10\%. Đặc biệt, số lượng chuỗi opcode có độ dài nhỏ hơn 100 tăng thêm 102 mẫu sau bước đơn giản hóa~\cite{xie2024phpwebshell}.
+
+Các số liệu trên cho thấy tác động của ASTSM không chỉ mang tính cục bộ trên một vài trường hợp đặc biệt, mà xuất hiện ở quy mô lớn trên tập dữ liệu thực nghiệm. Về mặt ý nghĩa, việc rút ngắn chuỗi opcode giúp giảm bớt các thao tác trung gian sinh ra từ mã bị làm rối, từ đó làm cho biểu diễn opcode tập trung hơn vào những thao tác có liên quan đến hành vi thực thi. Bài báo từ đó kết luận rằng ASTSM có khả năng làm giảm chiều dài chuỗi opcode webshell một cách hiệu quả~\cite{xie2024phpwebshell}.
+
+\subsection{Ảnh hưởng của ASTSM lên chất lượng phát hiện của EDRN}
+
+Bài báo thực hiện hai nhóm thí nghiệm song song: thí nghiệm trên tập dữ liệu chưa qua ASTSM và thí nghiệm trên tập dữ liệu đã qua ASTSM. Kết quả cho thấy khi sử dụng dữ liệu đã được xử lý bởi ASTSM, các chỉ số \textit{recall}, \textit{accuracy} và \textit{F1-score} của EDRN đều tăng, trong khi \textit{loss} giảm xuống. Không chỉ vậy, cấu hình tham số $M=6$ và $N=35$ vẫn tiếp tục cho kết quả tốt trong trường hợp có ASTSM, cho thấy tác động tích cực của ASTSM không làm thay đổi bản chất cấu hình hiệu quả của mô hình mà chủ yếu cải thiện chất lượng đầu vào~\cite{xie2024phpwebshell}.
+
+Một kết quả quan trọng khác của bài báo là khi so sánh EDRN với các mạng hồi quy truyền thống ở nhiều tỷ lệ dữ liệu huấn luyện khác nhau, năng lực nhận diện webshell của tất cả các mạng đều tăng lên sau khi áp dụng ASTSM. Tác giả nhấn mạnh rằng ASTSM cải thiện các chỉ số đánh giá của từng mô hình hồi quy, trong đó mức cải thiện rõ nhất nằm ở \textit{recall}. Đây là một quan sát có giá trị thực tiễn cao đối với bài toán an toàn thông tin, vì recall phản ánh khả năng bắt đúng các mẫu webshell độc hại và việc giảm bỏ sót webshell thường quan trọng hơn nhiều so với tối ưu một chỉ số tổng quát đơn lẻ~\cite{xie2024phpwebshell}.
+
+\subsection{Ảnh hưởng của ASTSM lên khả năng phân biệt đặc trưng}
+
+Ngoài việc quan sát các chỉ số phân loại, bài báo còn phân tích phân bố trạng thái ẩn của EDRN trước và sau khi áp dụng ASTSM. Trên dữ liệu chưa qua ASTSM, phân bố hidden states của các chuỗi opcode bình thường và chuỗi opcode webshell đã có sự khác biệt nhất định. Tuy nhiên, sau khi ASTSM được áp dụng, sự khác biệt này trở nên rõ rệt hơn nữa. Nói cách khác, ASTSM không chỉ rút ngắn chuỗi mà còn làm cho biểu diễn đầu vào trở nên dễ tách biệt hơn dưới góc nhìn của mô hình tuần tự~\cite{xie2024phpwebshell}.
+
+Từ kết quả này, bài báo đưa ra lập luận rằng ASTSM đã làm giảm nhiễu trong chuỗi opcode webshell và rút ngắn chiều dài của chúng, nhờ đó các đặc trưng hành vi độc hại được làm nổi bật hơn. Khi tín hiệu đặc trưng trở nên rõ hơn, các mạng hồi quy có thể học được quy luật phân biệt giữa mẫu bình thường và mẫu độc hại dễ dàng hơn. Đây là một trong những luận điểm quan trọng nhất để giải thích vì sao việc can thiệp ở tầng AST lại có thể mang lại cải thiện rõ rệt ở tầng mô hình học sâu~\cite{xie2024phpwebshell}.
+
+\subsection{Liên hệ với quá trình tái hiện trong đồ án}
+
+Trong bản tái hiện của đồ án, ASTSM cũng được đặt đúng vào vị trí mà bài báo mô tả, tức là sau bước phân tích AST và trước bước trích xuất opcode. Đường thực thi hiện tại của repo sử dụng hướng \texttt{php\_rewrite}: AST sau đơn giản hóa được chuyển ngược thành mã PHP đã rút gọn, rồi VLD mới được dùng để sinh chuỗi opcode. Cách tổ chức này giúp ảnh hưởng của ASTSM được truyền trực tiếp sang artifact opcode phục vụ huấn luyện Word2vec và EDRN, thay vì chỉ dừng lại ở mức biểu diễn cú pháp nội bộ.
+
+Vì vậy, khi đánh giá ``ảnh hưởng của ASTSM'' trong phạm vi đồ án, cần hiểu đây là ảnh hưởng trên toàn chuỗi tiền xử lý của hệ thống, không phải chỉ là ảnh hưởng lên số lượng node trong cây cú pháp. Về mặt học thuật, điều cần quan tâm nhất vẫn là ba tác động mà bài báo đã chỉ ra bằng thực nghiệm: ASTSM giúp rút ngắn chuỗi opcode, giúp tăng chất lượng các chỉ số phát hiện, và giúp làm rõ hơn khác biệt giữa mẫu bình thường với mẫu webshell trong không gian biểu diễn mà EDRN học được~\cite{xie2024phpwebshell}.
+
+\section{Kết quả thực nghiệm của nhóm}
+
+Bên cạnh việc trình bày lại kết quả từ bài báo gốc, nhóm cũng thực hiện một số thí nghiệm để kiểm tra lại hành vi của mô hình EDRN trong điều kiện triển khai của nhóm. Hai nhóm thí nghiệm chính được thực hiện gồm: thí nghiệm ablation trên các cổng của EDRN và thí nghiệm khảo sát ảnh hưởng của các cặp tham số $(M,N)$ đến hiệu năng mô hình.
+
+\subsection{So sánh với kết quả thực nghiệm theo tỷ lệ train/test/validation trong bài báo}
+
+Trong bài báo gốc, các tác giả cũng khảo sát hiệu năng của EDRN khi thay đổi tỷ lệ dữ liệu huấn luyện, bao gồm các mức 20\%, 40\%, 60\% và 80\%. Mục tiêu của thí nghiệm này là đánh giá khả năng hoạt động của mô hình khi lượng dữ liệu huấn luyện thay đổi, đặc biệt trong bối cảnh mẫu webshell độc hại thường khó thu thập đầy đủ trong thực tế~\cite{xie2024phpwebshell}.
+
+Trong thực nghiệm của nhóm, nhóm cũng thực hiện khảo sát với các tỷ lệ train/validation/test khác nhau. Kết quả được tổng hợp trong Bảng~\ref{tab:split_ratio_experiment}. Các chỉ số được lấy trên tập test, gồm loss, accuracy, recall và F1-score.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả thực nghiệm của nhóm với các tỷ lệ chia train/validation/test khác nhau}
+\label{tab:split_ratio_experiment}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+\textbf{Train} 
+& \textbf{Validation} 
+& \textbf{Test} 
+& \textbf{Loss} 
+& \textbf{Accuracy} 
+& \textbf{Recall} 
+& \textbf{F1-score} \\
+\hline
+20\% & 40\% & 40\% 
+& 0.184 & 0.936 & 0.952 & 0.786 \\
+\hline
+40\% & 30\% & 30\% 
+& 0.171 & 0.950 & 0.955 & 0.818 \\
+\hline
+60\% & 20\% & 20\% 
+& 0.412 & 0.955 & 0.863 & 0.807 \\
+\hline
+80\% & 10\% & 10\% 
+& 0.146 & 0.975 & 0.949 & 0.890 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+
+
+\subsection{Thí nghiệm ablation trên các cổng của EDRN}
+
+Trong thí nghiệm ablation, nhóm lần lượt loại bỏ từng cổng trong mô hình EDRN để quan sát mức độ ảnh hưởng của từng thành phần đến hiệu năng phân loại. Các cổng được khảo sát gồm \textit{input gate}, \textit{forget gate}, \textit{output gate} và \textit{tanh gate}. Kết quả được trình bày trong Bảng~\ref{tab:ablation_edrn_results}.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả thí nghiệm ablation trên các cổng của mô hình EDRN}
+\label{tab:ablation_edrn_results}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Input} 
+& \textbf{Forget} 
+& \textbf{Output} 
+& \textbf{Tanh} 
+& \textbf{Recall} 
+& \textbf{Accuracy} 
+& \textbf{F1} 
+& \textbf{Loss} \\
+\hline
+$\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ 
+& 0.888 & 0.858 & 0.741 & 0.399 \\
+\hline
+$\checkmark$ & $\times$ & $\checkmark$ & $\checkmark$ 
+& 0.907 & 0.892 & 0.785 & 0.402 \\
+\hline
+$\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ 
+& 0.895 & 0.907 & 0.801 & 0.379 \\
+\hline
+$\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ 
+& 0.500 & 0.900 & 0.474 & -- \\
+\hline
+\end{tabular}
+\end{table}
+
+Kết quả trong Bảng~\ref{tab:ablation_edrn_results} cho thấy việc loại bỏ từng cổng trong EDRN làm thay đổi rõ rệt hiệu năng của mô hình. Khi loại bỏ \textit{output gate}, mô hình vẫn đạt accuracy cao nhất trong bốn cấu hình ablation, đạt 0.907, nhưng F1-score chỉ đạt 0.801. Điều này cho thấy accuracy cao chưa đủ để kết luận mô hình hoạt động tốt, vì khả năng cân bằng giữa precision và recall vẫn bị ảnh hưởng.
+
+Đáng chú ý, khi loại bỏ \textit{tanh gate}, recall giảm mạnh xuống 0.500 và F1-score chỉ còn 0.474. Kết quả này cho thấy \textit{tanh gate} có vai trò quan trọng đối với khả năng nhận diện mẫu webshell độc hại. Giá trị loss của cấu hình này không xác định trong quá trình thực nghiệm, nên được ký hiệu là ``--'' trong bảng.
+
+Nhìn chung, kết quả ablation cho thấy các cổng trong EDRN đều có ảnh hưởng đến hiệu năng mô hình. Điều này tương đồng với nhận định trong bài báo gốc rằng việc loại bỏ bất kỳ cổng nào trong EDRN cũng có thể làm suy giảm hiệu năng phát hiện webshell~\cite{xie2024phpwebshell}.
+
+\subsection{Khảo sát ảnh hưởng của tham số \texorpdfstring{$(M,N)$}{(M,N)}}
+
+Trong EDRN, hai tham số quan trọng là $M$ và $N$. Trong đó, $N$ có thể hiểu gần tương tự số lượng \textit{units} trong các mạng RNN truyền thống, còn $M$ biểu diễn số lượng \textit{substates} trong mỗi \textit{macrostate}. Việc lựa chọn hai tham số này có ảnh hưởng trực tiếp đến khả năng học trạng thái ẩn và thời lượng tồn tại của trạng thái trong chuỗi opcode.
+
+Trong thực nghiệm của nhóm, một số cặp tham số $(M,N)$ được khảo sát để đánh giá ảnh hưởng đến các chỉ số accuracy, recall, F1-score và loss. Kết quả được trình bày trong Hình~\ref{fig:our_edrn_mn_experiment}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{edrn_mn_experiment_ours.png}
+    \caption{Ảnh hưởng của các cặp tham số $(M,N)$ đến hiệu năng mô hình EDRN trong thực nghiệm của nhóm}
+    \label{fig:our_edrn_mn_experiment}
+\end{figure}
+
+Như thể hiện trong Hình~\ref{fig:our_edrn_mn_experiment}, cấu hình $(3,59)$ đạt kết quả tốt nhất xét theo ba chỉ số accuracy, recall và F1-score. Cụ thể, cấu hình này đạt accuracy xấp xỉ 0.983, recall xấp xỉ 0.934 và F1-score xấp xỉ 0.919. Trong khi đó, cấu hình $(2,77)$ cho giá trị loss thấp nhất, nhưng không phải là cấu hình có recall và F1-score cao nhất.
+
+Một điểm đáng chú ý là cấu hình $(6,35)$ trong thực nghiệm của nhóm không đạt hiệu quả tốt nhất. Ở cấu hình này, recall và F1-score thấp hơn so với cấu hình $(3,59)$, đồng thời loss lại cao hơn đáng kể. Điều này cho thấy hiệu năng của EDRN khá nhạy với lựa chọn tham số và có thể thay đổi tùy theo dữ liệu, cách tiền xử lý và cách triển khai thực nghiệm.
+
+\subsection{So sánh với kết quả trong bài báo gốc}
+
+Trong bài báo gốc, các tác giả cũng khảo sát ảnh hưởng của hai tham số $M$ và $N$ đối với mô hình EDRN. Kết quả thực nghiệm của bài báo cho thấy EDRN đạt hiệu quả tốt khi $M=6$ và $N=35$. Do đó, cấu hình này được sử dụng cho các thí nghiệm so sánh tiếp theo trong bài báo~\cite{xie2024phpwebshell}.
+
+Tuy nhiên, trong thực nghiệm của nhóm, cấu hình đạt kết quả tốt nhất xét theo accuracy, recall và F1-score lại là $(3,59)$, không phải $(6,35)$. Bảng~\ref{tab:compare_mn_paper_ours} tóm tắt sự khác biệt giữa kết quả của bài báo gốc và thực nghiệm của nhóm.
+
+\begin{table}[H]
+\centering
+\caption{So sánh cấu hình EDRN nổi bật giữa bài báo gốc và thực nghiệm của nhóm}
+\label{tab:compare_mn_paper_ours}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{|p{3.2cm}|c|X|}
+\hline
+\textbf{Nguồn kết quả} 
+& \textbf{Cấu hình nổi bật} 
+& \textbf{Nhận xét} \\
+\hline
+Bài báo gốc 
+& $(M,N)=(6,35)$ 
+& Được bài báo chọn làm cấu hình phù hợp cho EDRN và sử dụng trong các thí nghiệm so sánh tiếp theo. \\
+\hline
+Thực nghiệm của nhóm 
+& $(M,N)=(3,59)$ 
+& Đạt accuracy, recall và F1-score cao nhất trong các cấu hình nhóm đã thử nghiệm. \\
+\hline
+Thực nghiệm của nhóm 
+& $(M,N)=(2,77)$ 
+& Có loss thấp nhất, nhưng không đạt recall và F1-score cao nhất. \\
+\hline
+\end{tabularx}
+\end{table}
+
+Sự khác biệt này có thể đến từ nhiều nguyên nhân. Thứ nhất, dữ liệu thực nghiệm của nhóm có thể chưa hoàn toàn giống với bộ dữ liệu, cách chia tập train/test/validation hoặc cách tiền xử lý trong bài báo gốc. Thứ hai, các yếu tố như random seed, số epoch, batch size, cách padding chuỗi opcode, cách huấn luyện Word2Vec và cấu hình EDRN đều có thể ảnh hưởng đến kết quả cuối cùng. Thứ ba, nhóm chỉ khảo sát một số cặp $(M,N)$ nhất định, nên kết quả này phản ánh xu hướng trong phạm vi thực nghiệm của nhóm, chưa đủ để khẳng định cấu hình tối ưu tuyệt đối cho mọi trường hợp.
+
+Tuy vậy, kết quả thực nghiệm vẫn cho thấy một điểm quan trọng: hiệu năng của EDRN phụ thuộc đáng kể vào cách lựa chọn tham số $M$ và $N$. Khi hai tham số này thay đổi, các chỉ số recall, F1-score và loss biến động rõ rệt. Điều này phù hợp với tinh thần của bài báo gốc, trong đó các tác giả cũng cần khảo sát tham số trước khi sử dụng EDRN cho bài toán phát hiện PHP webshell.
+
+\subsection{Nhận xét chung}
+
+Từ các kết quả trên, có thể rút ra một số nhận xét. Thứ nhất, thí nghiệm ablation cho thấy các cổng trong EDRN đều có vai trò nhất định, đặc biệt là \textit{tanh gate}, vì khi loại bỏ cổng này thì recall và F1-score giảm mạnh. Thứ hai, thí nghiệm với các cặp tham số $(M,N)$ cho thấy EDRN nhạy với cấu hình tham số, và cấu hình tốt trong bài báo gốc không nhất thiết cho kết quả tốt nhất trong thực nghiệm của nhóm. Thứ ba, sự khác biệt giữa kết quả của nhóm và bài báo gốc là có thể chấp nhận được nếu điều kiện thực nghiệm, dữ liệu hoặc cách triển khai chưa hoàn toàn giống nhau.
+
+Do đó, trong báo cáo này, kết quả thực nghiệm của nhóm được xem là kết quả tái kiểm chứng và phân tích bổ sung, không nhằm thay thế hoàn toàn kết quả của bài báo gốc. Giá trị chính của phần thực nghiệm là giúp hiểu rõ hơn vai trò của từng thành phần trong EDRN và mức độ ảnh hưởng của tham số đối với bài toán phát hiện PHP webshell.
+
+\section{Demo thực nghiệm}
+Trình bày các testcase + dán hình kết quả

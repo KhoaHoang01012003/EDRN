@@ -1,0 +1,23 @@
+\chapter{Kết luận}
+
+Báo cáo đã trình bày quá trình tìm hiểu bài toán phát hiện PHP webshell độc hại dựa trên bài báo \textit{PHP-based malicious webshell detection based on abstract syntax tree simplification and explicit duration recurrent networks}. Đây là một bài toán có ý nghĩa thực tiễn trong lĩnh vực an toàn ứng dụng web, vì webshell thường được kẻ tấn công sử dụng sau khi xâm nhập máy chủ nhằm duy trì quyền truy cập, thực thi lệnh từ xa, thu thập thông tin hoặc đánh cắp dữ liệu.
+
+Thông qua phần tổng quan, báo cáo đã làm rõ khái niệm webshell, PHP webshell, các khó khăn trong quá trình phát hiện và mục tiêu của bài toán. Một trong những khó khăn nổi bật là PHP webshell có thể bị làm rối mã, mã hóa chuỗi, ghép chuỗi động hoặc che giấu payload bằng nhiều kỹ thuật khác nhau. Những kỹ thuật này làm cho mã nguồn khó phân tích hơn, đồng thời khiến chuỗi opcode sinh ra trở nên dài và chứa nhiều thành phần không liên quan đến hành vi độc hại.
+
+Phương pháp trong bài báo được xây dựng theo hướng kết hợp giữa tiền xử lý cấu trúc chương trình và mô hình học sâu. Trước hết, mã PHP được phân tích thành cây cú pháp trừu tượng. Sau đó, ASTSM được sử dụng để đơn giản hóa cây cú pháp, nhằm giảm độ dài và giảm nhiễu của chuỗi opcode. Chuỗi opcode sau xử lý được chuyển thành vector bằng Word2Vec và đưa vào mô hình EDRN để phân loại mẫu PHP là bình thường hay webshell độc hại.
+
+Điểm đáng chú ý của phương pháp là không chỉ tập trung vào việc sử dụng một mô hình học sâu mạnh hơn, mà còn chú trọng đến chất lượng dữ liệu đầu vào. Trong bài toán phát hiện mã độc, nếu đặc trưng đầu vào chứa quá nhiều nhiễu hoặc không phản ánh đúng hành vi cần nhận diện, mô hình phía sau có thể khó học được đặc trưng quan trọng. Vì vậy, bước ASTSM đóng vai trò quan trọng trong việc làm nổi bật các đặc trưng có ích trước khi đưa dữ liệu vào mô hình EDRN.
+
+Kết quả thực nghiệm trong bài báo cho thấy phương pháp đạt hiệu quả cao. Khi sử dụng 60\% dữ liệu để huấn luyện, phương pháp đạt accuracy 0.993, recall 0.991 và F1-score 0.990. Ngay cả khi chỉ sử dụng 20\% dữ liệu để huấn luyện, phương pháp vẫn đạt accuracy 0.985, recall 0.983 và F1-score 0.980~\cite{xie2024phpwebshell}. 
+
+Khi thực nghiệm lại bài báo, nhóm cũng đạt được các kết quả nổi bật bao gồm: 
+
+Điều này cho thấy phương pháp có khả năng phát hiện tốt PHP webshell, đặc biệt trong bối cảnh mẫu webshell độc hại thường khó thu thập đầy đủ trong thực tế.
+
+Tuy nhiên, phương pháp vẫn còn một số hạn chế. Bài báo chưa phân tích riêng hiệu quả trên từng loại kỹ thuật che giấu payload như \textit{base64 encoding}, \textit{string concatenation}, \textit{compression} hoặc \textit{dynamic eval}. Ngoài ra, phương pháp hiện tại vẫn có thể gặp khó khăn khi mẫu PHP bình thường và mẫu webshell sinh ra chuỗi opcode giống nhau. Word2Vec cũng chưa chắc nắm bắt đầy đủ ngữ nghĩa sâu của opcode trong các trường hợp payload bị che giấu phức tạp.
+
+Từ quá trình tìm hiểu, người viết nhận thấy rằng phát hiện PHP webshell không chỉ là bài toán lựa chọn mô hình phân loại, mà còn là bài toán biểu diễn mã nguồn sao cho phù hợp. Việc kết hợp phân tích cấu trúc chương trình, rút gọn đặc trưng gây nhiễu và học đặc trưng tuần tự là một hướng tiếp cận có giá trị. Trong tương lai, có thể tiếp tục mở rộng hướng nghiên cứu này bằng cách kết hợp thêm đặc trưng thống kê, đặc trưng ngữ nghĩa, phân tích hành vi động hoặc thử nghiệm các mô hình ngôn ngữ lớn để biểu diễn opcode và mã nguồn PHP tốt hơn.
+
+\begin{center}
+\textbf{END}
+\end{center}

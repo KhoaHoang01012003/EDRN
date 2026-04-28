@@ -10,30 +10,47 @@ paths:
   metadata_csv: metadata/samples.csv
   opcode_vocab: metadata/opcode_vocab.json
   parse_error_log: metadata/parse_errors.log
+  astsm_error_log: metadata/astsm_errors.log
   clone_error_log: metadata/clone_errors.log
   opcode_error_log: metadata/opcode_errors.log
   opcode_stats: metadata/opcode_stats.json
 
 php_parser:
   mode: php_parser  # php_parser|mock
-  php_bin: php
+  php_bin: C:\Users\ASUS\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe
+  # If this Windows binary is unavailable, the pipeline can fall back to `php` inside WSL.
   script_path: scripts/php/ast_dump.php
+  timeout_s: 60
 
 opcode:
-  mode: vld  # vld|mock_astsm
-  php_bin: php
+  mode: paper_vld_astsm  # paper_vld_astsm|vld|mock_astsm|mock_ast
+  php_bin: C:\Users\ASUS\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe
+  # If this Windows binary is unavailable, the pipeline can fall back to `php` inside WSL.
+  timeout_s: 60
+  workers: 4
   vld_flags:
     - -dvld.active=1
     - -dvld.execute=0
     - -f
 
 dataset:
+  mode: raw_tree
   max_files_per_source: 0
   strict_sources: false
+  dedup_by_hash: false
+  progress_every: 50
   # sources: override src/dataset/sources.py defaults if needed
 
 astsm:
   enabled: true
+  mode: php_rewrite  # php_rewrite|python
+  rewrite_script: scripts/php/astsm_rewrite.php
+  timeout_s: 60
+  workers: 4
+  # enabled: false (chạy mode k astsm)
+
+inference:
+  feature_mode: paper_vld_astsm  # paper_vld_astsm|paper_astsm|paper_ast|vld
 
 word2vec:
   vector_size: 100

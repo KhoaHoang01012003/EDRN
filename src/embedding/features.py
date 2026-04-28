@@ -30,10 +30,25 @@ def build_features(cfg: dict, rows: list[dict[str, str]]) -> str:
     xs = []
     ys = []
     sample_ids = []
+    total_rows = 0
+    skipped_missing_label = 0
+    skipped_missing_opcode = 0
+    skipped_invalid_label = 0
 
     for row in rows:
+        total_rows += 1
         opcode_rel = row.get("path_opcode")
         if not opcode_rel:
+            skipped_missing_opcode += 1
+            continue
+        label_text = str(row.get("label", "")).strip()
+        if not label_text:
+            skipped_missing_label += 1
+            continue
+        try:
+            label = int(label_text)
+        except ValueError:
+            skipped_invalid_label += 1
             continue
         tokens = (project_root / opcode_rel).read_text(encoding="utf-8", errors="ignore").split()
         vecs = []
@@ -44,7 +59,7 @@ def build_features(cfg: dict, rows: list[dict[str, str]]) -> str:
         padded = _pad_sequence(seq, max_len=max_len, dim=vector_size)
 
         xs.append(padded)
-        ys.append(int(row["label"]))
+        ys.append(label)
         sample_ids.append(row["sample_id"])
 
     X = np.stack(xs) if xs else np.zeros((0, max_len, vector_size), dtype=np.float32)
@@ -52,4 +67,12 @@ def build_features(cfg: dict, rows: list[dict[str, str]]) -> str:
     ids = np.array(sample_ids, dtype=object)
 
     np.savez_compressed(out_path, X=X, y=y, sample_ids=ids)
+    used_rows = len(sample_ids)
+    print(
+        "[build-features] "
+        f"total={total_rows} used={used_rows} "
+        f"skipped_missing_opcode={skipped_missing_opcode} "
+        f"skipped_missing_label={skipped_missing_label} "
+        f"skipped_invalid_label={skipped_invalid_label}"
+    )
     return str(out_path.relative_to(project_root))

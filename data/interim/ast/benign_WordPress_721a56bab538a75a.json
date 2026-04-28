@@ -1,1 +1,0 @@
-{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Namespace", "name": {"nodeType": "Name", "name": "WordPress\\AiClientDependencies\\Psr\\Http\\Client"}, "stmts": [{"nodeType": "Stmt_Interface", "attrGroups": [], "name": {"nodeType": "Identifier", "name": "ClientExceptionInterface"}, "extends": [{"nodeType": "Name_FullyQualified", "name": "Throwable"}], "stmts": []}]}]}

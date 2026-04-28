@@ -1,1 +1,0 @@
-{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Namespace", "name": {"nodeType": "Name", "name": "ParagonIE\\Sodium\\Core"}, "stmts": [{"nodeType": "Stmt_Class", "attrGroups": [], "flags": 0, "name": {"nodeType": "Identifier", "name": "Salsa20"}, "extends": {"nodeType": "Name_FullyQualified", "name": "ParagonIE_Sodium_Core_Salsa20"}, "implements": [], "stmts": []}]}]}

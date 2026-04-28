@@ -1,1 +1,0 @@
-{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_Expression", "expr": {"nodeType": "Expr_FuncCall", "name": {"nodeType": "Name", "name": "get_template_part"}, "args": [{"nodeType": "Arg", "name": null, "value": {"nodeType": "Scalar_String", "value": "singular"}, "byRef": false, "unpack": false}]}}]}

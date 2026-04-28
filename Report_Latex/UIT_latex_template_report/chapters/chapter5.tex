@@ -1,0 +1,104 @@
+\chapter{Nhận xét và thảo luận}
+
+\section{Ưu điểm của phương pháp}
+
+Phương pháp được trình bày trong bài báo có một số ưu điểm đáng chú ý đối với bài toán phát hiện PHP webshell. Trước hết, phương pháp không chỉ phân tích mã PHP ở dạng văn bản thuần túy, mà khai thác đặc trưng cấu trúc của chương trình thông qua cây cú pháp trừu tượng và chuỗi opcode. Cách tiếp cận này giúp mô hình nhìn nhận mã PHP ở mức gần với quá trình thực thi hơn, thay vì chỉ dựa vào sự xuất hiện của một số từ khóa hoặc hàm nguy hiểm.
+
+Một ưu điểm quan trọng khác là bước đơn giản hóa cây cú pháp trừu tượng bằng ASTSM. Trong thực tế, PHP webshell thường được làm rối mã, mã hóa chuỗi hoặc chèn thêm nhiều thành phần trung gian nhằm tránh bị phát hiện. Những kỹ thuật này có thể làm cho chuỗi opcode trở nên dài và chứa nhiều thông tin không cần thiết. ASTSM giúp giảm bớt các thành phần gây nhiễu, rút gọn chuỗi opcode và làm nổi bật hơn những đặc trưng có ích cho quá trình phân loại.
+
+Bên cạnh bước tiền xử lý, việc sử dụng EDRN cũng là một điểm mạnh của phương pháp. Do opcode là dữ liệu dạng chuỗi, mô hình cần có khả năng học quan hệ tuần tự giữa các opcode. EDRN phù hợp với yêu cầu này vì có khả năng học các trạng thái ẩn và thời lượng tồn tại của các trạng thái trong chuỗi. Kết quả thực nghiệm trong bài báo cho thấy EDRN đạt hiệu quả tốt khi so sánh với các mô hình hồi quy khác như SimpleRNN, LSTM, PLSTM và GRU, đặc biệt trong trường hợp lượng dữ liệu huấn luyện còn hạn chế.
+
+Ngoài ra, phương pháp đạt recall cao, đây là điểm rất quan trọng trong bài toán phát hiện mã độc. Với webshell, việc bỏ sót một mẫu độc hại có thể dẫn đến nguy cơ kẻ tấn công tiếp tục duy trì quyền truy cập trái phép trên máy chủ. Vì vậy, recall cao cho thấy phương pháp có khả năng phát hiện tốt các mẫu webshell trong tập kiểm thử. Theo kết quả được công bố, khi sử dụng 60\% dữ liệu để huấn luyện, phương pháp đạt accuracy 0.993, recall 0.991 và F1-score 0.990. Khi chỉ sử dụng 20\% dữ liệu để huấn luyện, phương pháp vẫn đạt accuracy 0.985, recall 0.983 và F1-score 0.980.
+
+Từ các điểm trên, có thể thấy ưu điểm chính của phương pháp không chỉ nằm ở việc sử dụng một mô hình học sâu, mà còn nằm ở cách xử lý và biểu diễn dữ liệu đầu vào. Việc kết hợp ASTSM, Word2Vec và EDRN giúp phương pháp vừa giảm nhiễu từ mã PHP bị che giấu, vừa khai thác được đặc trưng tuần tự của chuỗi opcode.
+
+
+\section{Hạn chế}
+\begin{itemize}
+    \item Phương pháp vẫn có thể gặp khó khăn nếu mã PHP bình thường và webshell sinh ra chuỗi opcode giống nhau.
+    \item Kết quả phụ thuộc vào chất lượng và độ đa dạng của bộ dữ liệu.
+    \item Phương pháp tập trung vào PHP, chưa thể khẳng định hiệu quả tương tự với ASP, JSP hoặc các ngôn ngữ webshell khác.
+    \item Quy trình có nhiều bước tiền xử lý, cần công cụ phù hợp để triển khai thực tế.
+\end{itemize}
+
+
+\section{Nhận xét cá nhân của nhóm}
+
+Từ quá trình đọc, phân tích và tái hiện bài báo, nhóm nhận thấy đóng góp đáng giá nhất của công trình không nằm ở việc chỉ đề xuất thêm một mô hình học sâu cho bài toán phát hiện webshell, mà nằm ở cách tác giả tổ chức lại toàn bộ chuỗi xử lý dữ liệu đầu vào. Cụ thể, bài báo không xem chuỗi opcode là đặc trưng thô có thể sử dụng ngay, mà đặt ra vấn đề rằng chính chuỗi opcode của PHP webshell thường bị kéo dài và nhiễu bởi các kỹ thuật che giấu. Từ đó, ASTSM được đưa vào như một bước trung gian có tính định hướng rõ ràng: giảm độ dài chuỗi opcode, loại bỏ bớt đặc trưng không liên quan và làm nổi bật hơn tín hiệu phục vụ phân loại. Theo quan sát của nhóm, đây là điểm thể hiện tư duy bài bản của công trình, vì nó giải quyết bài toán từ gốc ở tầng biểu diễn thay vì chỉ dồn toàn bộ kỳ vọng vào tầng mô hình~\cite{xie2024phpwebshell}.
+
+Nhóm cũng cho rằng cách tiếp cận kết hợp ASTSM, Word2vec và EDRN là hợp lý trong bối cảnh bài toán mà bài báo đặt ra. ASTSM xử lý nhiễu ở tầng cú pháp, Word2vec thực hiện ánh xạ chuỗi opcode sang không gian vector dày hơn, còn EDRN đảm nhiệm việc học quan hệ tuần tự trong chuỗi. Khi nhìn toàn bộ pipeline như một chỉnh thể, có thể thấy tác giả không xây dựng mô hình phát hiện webshell theo kiểu phụ thuộc duy nhất vào một thành phần đơn lẻ, mà phân chia rõ vai trò của từng tầng xử lý. Điều này giúp cho phương pháp vừa có cơ sở lý thuyết ở mức cú pháp chương trình, vừa có khả năng tận dụng ưu thế của mô hình học sâu đối với dữ liệu tuần tự~\cite{xie2024phpwebshell}.
+
+Từ kết quả thực nghiệm của nhóm trong Chương 4, một nhận xét quan trọng là xu hướng mà bài báo mô tả nhìn chung được xác nhận, nhưng khi triển khai lại thì hiệu năng cụ thể phụ thuộc khá mạnh vào điều kiện thực nghiệm. Chẳng hạn, thí nghiệm ablation của nhóm cho thấy việc loại bỏ từng cổng trong EDRN đều làm suy giảm hiệu năng, đặc biệt khi bỏ \textit{tanh gate} thì recall giảm xuống 0.500 và F1-score chỉ còn 0.474. Kết quả này phù hợp với tinh thần của bài báo rằng các cổng trong EDRN đều có vai trò đối với quá trình mô hình hóa chuỗi. Tuy nhiên, ở mức lựa chọn tham số, nhóm lại quan sát thấy cấu hình $(M,N)=(3,59)$ cho kết quả tốt hơn trong phạm vi các cấu hình đã khảo sát, trong khi bài báo chọn $(6,35)$ là cấu hình nổi bật. Điều này cho thấy việc tái hiện một phương pháp học sâu không chỉ là cài đặt đúng thuật toán, mà còn phụ thuộc đáng kể vào dữ liệu, cách chia tập, điều kiện huấn luyện và framework triển khai.
+
+Một điểm nữa mà nhóm rút ra từ thực nghiệm là không nên đánh giá phương pháp chỉ qua một chỉ số đơn lẻ. Trong các thí nghiệm của nhóm, có những cấu hình cho \textit{accuracy} khá cao nhưng \textit{F1-score} hoặc \textit{recall} không tương ứng cao nhất. Điều này đặc biệt quan trọng trong bài toán phát hiện webshell, vì mục tiêu không chỉ là tăng tỷ lệ dự đoán đúng nói chung, mà còn phải hạn chế bỏ sót mẫu độc hại. Do đó, nhóm đồng tình với cách bài báo ưu tiên xem xét đồng thời nhiều chỉ số như \textit{accuracy}, \textit{recall}, \textit{F1-score} và \textit{loss}, thay vì chỉ dựa vào một con số tổng quát.
+
+Ở góc độ triển khai thực tế, nhóm nhận thấy phương pháp trong bài báo có giá trị cao nhưng cũng đòi hỏi chi phí kỹ thuật không nhỏ. So với các phương pháp chỉ dựa trên chữ ký hoặc chỉ quét mã nguồn bằng từ khóa, pipeline của bài báo cần nhiều bước trung gian hơn, bao gồm phân tích AST, đơn giản hóa AST, chuyển ngược thành mã PHP để trích opcode, huấn luyện Word2vec và sau đó mới đến bước huấn luyện mô hình EDRN. Điều này làm tăng độ phức tạp của hệ thống, nhưng đổi lại giúp phương pháp bám sát hơn vào cấu trúc và hành vi thực thi của mã PHP. Theo nhận định của nhóm, đây là một đánh đổi hợp lý nếu mục tiêu là xây dựng một cơ chế phát hiện có chiều sâu hơn so với các công cụ phát hiện webshell thuần chữ ký.
+
+Mặc dù vậy, nhóm cũng đồng tình với chính hạn chế mà bài báo thừa nhận: phương pháp hiện tại vẫn gặp khó khăn trong trường hợp mẫu bình thường và mẫu webshell sinh ra cùng một chuỗi opcode~\cite{xie2024phpwebshell}. Quan sát này có ý nghĩa học thuật quan trọng, vì nó cho thấy dù ASTSM và EDRN giúp cải thiện khả năng phân loại, đặc trưng opcode vẫn chưa phải là biểu diễn đủ đầy trong mọi trường hợp. Bên cạnh đó, việc bài báo sử dụng Word2vec làm tầng biểu diễn cũng cho thấy phương pháp vẫn đang dựa nhiều vào ngữ cảnh phân bố của opcode, trong khi những cấu trúc ngữ nghĩa phức tạp hơn có thể chưa được khai thác hết. Từ đây, nhóm cho rằng hướng mở rộng mà bài báo đề xuất, như kết hợp thêm đặc trưng thống kê hoặc thử các mô hình ngôn ngữ mạnh hơn, là một hướng hợp lý và có cơ sở.
+
+Tổng hợp lại, nhận xét chung của nhóm là bài báo của Xie và cộng sự là một công trình có giá trị cả ở mặt ý tưởng lẫn mặt thực nghiệm. Giá trị lớn nhất của công trình nằm ở việc chỉ ra rằng hiệu quả phát hiện webshell không chỉ phụ thuộc vào việc chọn mô hình học sâu nào, mà còn phụ thuộc rất mạnh vào cách chuẩn bị và làm sạch đặc trưng đầu vào. Quá trình tái hiện trong đồ án cho thấy phương pháp này có nền tảng hợp lý, có thể đạt kết quả tốt, nhưng đồng thời cũng nhấn mạnh rằng việc tái lập đầy đủ kết quả của bài báo đòi hỏi kiểm soát chặt chẽ môi trường thực nghiệm, dữ liệu, tham số và cách triển khai. Chính điều đó làm cho công trình này trở thành một trường hợp nghiên cứu phù hợp trong ngữ cảnh luận văn An toàn thông tin, vì nó kết hợp được cả chiều sâu về phân tích chương trình lẫn chiều sâu về mô hình học máy.
+
+
+\section{Hướng phát triển}
+
+Từ kết quả và hạn chế của bài báo, có thể đề xuất một số hướng phát triển như sau:
+
+\begin{itemize}
+    \item \textbf{Kết hợp thêm đặc trưng thống kê của mã PHP:} 
+    Bài báo cho biết phương pháp hiện tại còn gặp khó khăn khi mẫu bình thường và mẫu webshell sinh ra chuỗi opcode giống nhau. Vì vậy, có thể bổ sung thêm các đặc trưng như tần suất hàm nguy hiểm, độ dài chuỗi, số lượng biến, số lượng lời gọi hàm hoặc mức độ phức tạp của mã nguồn.
+
+    \item \textbf{Sử dụng thêm đặc trưng ngữ nghĩa hoặc hành vi động:} 
+    Một số payload độc hại chỉ bộc lộ rõ trong quá trình chạy, đặc biệt khi mã sử dụng ghép chuỗi động, nhiều lớp giải mã hoặc \texttt{eval}. Do đó, có thể kết hợp phân tích tĩnh với phân tích động để quan sát hành vi thực thi lệnh, thao tác tập tin hoặc kết nối mạng.
+
+    \item \textbf{Thử nghiệm với các mô hình ngôn ngữ lớn:} 
+    Word2Vec giúp biểu diễn opcode dưới dạng vector, nhưng chưa chắc giữ được đầy đủ ngữ nghĩa sâu của chuỗi opcode. Bài báo cũng nêu hướng tương lai là sử dụng các mô hình ngôn ngữ lớn để khai thác thông tin ngữ nghĩa của opcode sequence tốt hơn.
+
+    \item \textbf{Đánh giá theo từng nhóm kỹ thuật che giấu payload:} 
+    Paper chưa phân tích riêng hiệu quả trên từng loại obfuscation như \textit{base64 encoding}, \textit{string concatenation}, \textit{compression} hoặc \textit{dynamic eval}. Đây là một hướng mở rộng quan trọng để hiểu rõ phương pháp hoạt động tốt hay kém trên từng nhóm kỹ thuật che giấu.
+
+    \item \textbf{Mở rộng sang các ngôn ngữ webshell khác:} 
+    Có thể nghiên cứu mở rộng phương pháp sang ASP, JSP hoặc ASPX. Tuy nhiên, cần thiết kế lại bước phân tích cú pháp và trích xuất đặc trưng vì mỗi ngôn ngữ có cấu trúc và môi trường thực thi khác nhau.
+\end{itemize}
+
+
+\section{Câu hỏi thảo luận từ giảng viên}
+
+Sau phần trình bày, nhóm nhận được một số câu hỏi từ giảng viên liên quan đến vai trò của bước đơn giản hóa cây cú pháp trừu tượng, mức độ ảnh hưởng của các kỹ thuật che giấu payload và cách lựa chọn phương pháp biểu diễn opcode. Các câu hỏi này giúp nhóm nhìn rõ hơn những điểm mạnh, hạn chế cũng như phạm vi đánh giá của bài báo.
+
+\subsection*{Câu hỏi 1: Nếu không thực hiện bước đơn giản hóa ASTSM thì hiệu năng chênh lệch bao nhiêu?}
+
+Trong bài báo, ASTSM được đề xuất nhằm xử lý vấn đề chuỗi opcode của PHP webshell thường quá dài và chứa nhiều đặc trưng không liên quan. Sau khi áp dụng ASTSM, các chỉ số đánh giá của mô hình như accuracy, recall và F1-score đều được cải thiện, đồng thời loss giảm so với trường hợp chưa áp dụng ASTSM~\cite{xie2024phpwebshell}.
+
+Ngoài ra, bài báo cũng ghi nhận rằng trong tập webshell độc hại, độ dài của 1,479 chuỗi opcode đã thay đổi sau khi áp dụng ASTSM. Trong số đó, hơn một nửa số chuỗi được rút ngắn trên 10\%. Số chuỗi opcode có độ dài dưới 100 cũng tăng thêm 102 mẫu sau khi rút gọn~\cite{xie2024phpwebshell}. Điều này cho thấy nếu không có bước đơn giản hóa, mô hình phải xử lý chuỗi opcode dài hơn và nhiều nhiễu hơn, từ đó ảnh hưởng đến khả năng học đặc trưng của mô hình.
+
+Tuy nhiên, bài báo không đưa ra một con số chênh lệch duy nhất đại diện cho toàn bộ pipeline, mà thể hiện sự cải thiện thông qua các thí nghiệm và biểu đồ so sánh trước -- sau khi áp dụng ASTSM.
+
+\subsection*{Câu hỏi 2: Bài báo có phân tích hiệu quả trên từng loại obfuscation khác nhau trong dataset không?}
+
+Bài báo có đề cập rằng PHP webshell thường được làm rối chuỗi và có thể mã hóa lưu lượng giao tiếp để vượt qua các thiết bị bảo mật truyền thống. Những kỹ thuật này làm cho chuỗi opcode trở nên dài hơn và chứa nhiều đặc trưng không liên quan~\cite{xie2024phpwebshell}.
+
+Tuy nhiên, bài báo chưa chia tập dữ liệu thành từng nhóm kỹ thuật che giấu cụ thể như \textit{base64 encoding}, \textit{string concatenation}, \textit{compression}, \textit{dynamic eval} hoặc các dạng obfuscation kết hợp. Vì vậy, không thể kết luận từ paper rằng phương pháp hoạt động tốt hơn hay kém hơn trên từng loại obfuscation cụ thể.
+
+Đây có thể xem là một hạn chế của phần thực nghiệm. Nếu tiếp tục phát triển đề tài, nhóm có thể tải lại các repository gốc, gán nhãn hoặc thống kê các tactic che giấu trong từng mẫu, sau đó đánh giá riêng hiệu quả của ASTSM và EDRN trên từng nhóm kỹ thuật.
+
+\subsection*{Câu hỏi 3: Vì sao sử dụng Word2Vec thay vì One-Hot Encoding, CodeBERT hoặc PHPBERT?}
+
+Trong bài báo, Word2Vec được sử dụng để chuyển chuỗi opcode thành vector đầu vào cho mô hình EDRN. Các tác giả thiết lập vector có số chiều là 100 nhằm tránh việc ma trận biểu diễn trở nên quá thưa~\cite{xie2024phpwebshell}. So với One-Hot Encoding, Word2Vec tạo ra vector đặc hơn và có khả năng biểu diễn quan hệ phân bố giữa các opcode dựa trên ngữ cảnh xuất hiện trong tập dữ liệu.
+
+One-Hot Encoding tuy đơn giản nhưng thường tạo vector thưa và không thể hiện được mức độ gần nhau giữa các opcode. Ví dụ, hai opcode có vai trò gần nhau trong chuỗi vẫn được xem là hoàn toàn độc lập nếu dùng one-hot. Trong khi đó, Word2Vec có thể học biểu diễn sao cho các opcode thường xuất hiện trong ngữ cảnh tương tự có vector gần nhau hơn.
+
+Đối với CodeBERT hoặc PHPBERT, đây là các mô hình biểu diễn mã nguồn có khả năng học ngữ nghĩa phức tạp hơn. Tuy nhiên, bài báo không so sánh trực tiếp Word2Vec với các mô hình này. Ngoài ra, pipeline của bài báo sử dụng chuỗi opcode sau ASTSM, không phải mã nguồn PHP thô. Vì vậy, nếu muốn dùng CodeBERT hoặc PHPBERT, cần thiết kế lại cách biểu diễn đầu vào và thực nghiệm lại toàn bộ quy trình.
+
+
+
+\subsection*{Câu hỏi 4: Với các kỹ thuật che giấu mạnh như string concatenation hoặc dynamic eval, Word2Vec có còn giữ được đặc tính ngữ nghĩa tốt để giúp mô hình học hiệu quả không?}
+
+Word2Vec không trực tiếp giải mã payload và cũng không hiểu ngữ nghĩa mã nguồn theo cách đầy đủ như các mô hình ngôn ngữ lập trình hiện đại. Word2Vec chủ yếu học quan hệ phân bố giữa các opcode dựa trên ngữ cảnh xuất hiện trong dữ liệu huấn luyện. Vì vậy, nếu payload bị che giấu bằng các kỹ thuật mạnh như ghép chuỗi động, nhiều lớp encoding hoặc dynamic eval, biểu diễn Word2Vec có thể chỉ phản ánh pattern thống kê của opcode thay vì nắm bắt đầy đủ ý nghĩa thực sự của payload.
+
+Đây cũng là lý do bước ASTSM có vai trò quan trọng trước khi đưa dữ liệu vào Word2Vec. ASTSM cố gắng rút gọn cây cú pháp trừu tượng, thay thế biến bằng giá trị đã biết và xử lý một số hàm mã hóa, giải mã, nén, giải nén hoặc xử lý chuỗi nằm trong danh sách cho phép. Nhờ vậy, chuỗi opcode đầu vào cho Word2Vec có thể ngắn hơn và ít nhiễu hơn so với opcode thô~\cite{xie2024phpwebshell}.
+
+Tuy nhiên, với các kỹ thuật che giấu quá phức tạp hoặc phụ thuộc mạnh vào dữ liệu runtime, Word2Vec và ASTSM vẫn có thể gặp hạn chế. Bản thân bài báo cũng nêu hướng phát triển trong tương lai là xem xét sử dụng các mô hình ngôn ngữ lớn để khai thác thông tin ngữ nghĩa của chuỗi opcode tốt hơn~\cite{xie2024phpwebshell}.
+
+\subsection*{Tổng kết phản hồi}
+
+Nhìn chung, các câu hỏi của giảng viên cho thấy phương pháp trong bài báo có điểm mạnh ở việc kết hợp ASTSM để giảm nhiễu chuỗi opcode và EDRN để học đặc trưng tuần tự. Tuy nhiên, bài báo vẫn còn một số điểm chưa phân tích sâu, đặc biệt là hiệu quả trên từng loại kỹ thuật obfuscation và so sánh Word2Vec với các mô hình biểu diễn mã nguồn hiện đại. Đây là các hướng có thể tiếp tục nghiên cứu nếu mở rộng đề tài trong tương lai.

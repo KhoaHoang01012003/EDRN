@@ -9,6 +9,6 @@ DEFAULT_SOURCES = {
     "benign": [
         {"name": "WordPress", "url": "https://github.com/WordPress/WordPress.git", "branch": "master"},
         {"name": "Yii2", "url": "https://github.com/yiisoft/yii2.git", "branch": "master"},
-        {"name": "CraftCMS", "url": "https://github.com/craftcms/cms.git", "branch": "main"},
+        {"name": "CraftCMS", "url": "https://github.com/craftcms/cms.git", "branch": "5.x"},
     ],
 }

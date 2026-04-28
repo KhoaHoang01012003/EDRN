@@ -1,0 +1,116 @@
+\chapter{Phương pháp phát hiện PHP Webshell trong bài báo}
+
+\section{Tổng quan quy trình}
+
+Phương pháp phát hiện PHP webshell trong bài báo được xây dựng theo một quy trình gồm nhiều bước xử lý liên tiếp. Thay vì phân tích trực tiếp mã nguồn PHP ở dạng văn bản, phương pháp này chuyển mã PHP sang các biểu diễn trung gian có cấu trúc hơn, từ đó giúp mô hình học sâu có thể học được đặc trưng của mã độc hiệu quả hơn.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{php_webshell_detection_framework.png}
+    \caption{Quy trình phát hiện PHP webshell dựa trên ASTSM và EDRN, tham khảo từ~\cite{xie2024phpwebshell}}
+    \label{fig:php_webshell_framework}
+\end{figure}
+
+
+Như thể hiện trong Hình~\ref{fig:php_webshell_framework}, đầu vào của quy trình là các tập tin PHP. Trước hết, mã PHP được phân tích cú pháp để tạo ra cây cú pháp trừu tượng. Sau đó, cây cú pháp này được xử lý bằng phương pháp ASTSM nhằm loại bỏ một số thành phần dư thừa, rút gọn cấu trúc và giảm nhiễu trước khi trích xuất opcode.
+
+Sau bước đơn giản hóa, công cụ VLD được sử dụng để trích xuất chuỗi opcode từ mã PHP. Chuỗi opcode này có thể được xem như một chuỗi token thể hiện các thao tác thực thi bên trong của chương trình. Tuy nhiên, vì mô hình học sâu không xử lý trực tiếp token dạng ký hiệu, bài báo sử dụng Word2vec để chuyển từng opcode thành vector số.
+
+Cuối cùng, các vector opcode được đưa vào mô hình EDRN để học đặc trưng tuần tự và thực hiện phân loại. Kết quả đầu ra của mô hình là nhãn dự đoán cho biết tập tin PHP thuộc loại bình thường hay là PHP webshell độc hại. Có thể thấy, điểm chính của quy trình này là kết hợp tiền xử lý cấu trúc bằng ASTSM với mô hình học sâu EDRN, nhằm cải thiện khả năng phát hiện các mẫu webshell đã bị làm rối hoặc chứa nhiều nhiễu.
+
+\section{Đơn giản hóa cây cú pháp trừu tượng}
+Trước khi đi vào chi tiết ASTSM, cần thấy rằng các nghiên cứu gần đây về phát hiện PHP webshell không chỉ dừng lại ở việc tìm kiếm chữ ký hoặc từ khóa nguy hiểm trong mã nguồn. Nhiều hướng tiếp cận mới đã bắt đầu khai thác cấu trúc bên trong của chương trình, chẳng hạn như cây cú pháp trừu tượng, opcode hoặc biểu diễn đồ thị của mã nguồn. Ví dụ, Feng và cộng sự ~\cite{feng2024glareshell} đề xuất GlareShell, một phương pháp phát hiện PHP webshell dựa trên học đồ thị cho máy chủ web trong môi trường Internet công nghiệp. Điều này cho thấy việc biểu diễn mã PHP dưới dạng cấu trúc có ý nghĩa ngày càng được quan tâm, vì nó có thể giúp mô hình học được quan hệ giữa các thành phần trong chương trình tốt hơn so với cách phân tích văn bản thuần túy.
+
+Trong bài báo chính được tìm hiểu, các tác giả cũng đi theo hướng khai thác cấu trúc chương trình, nhưng tập trung vào việc đơn giản hóa cây cú pháp trừu tượng trước khi trích xuất chuỗi opcode. Bước này được gọi là ASTSM và đóng vai trò tiền xử lý quan trọng trong toàn bộ quy trình phát hiện PHP webshell~\cite{xie2024phpwebshell}.
+
+
+\subsection{Mục đích của ASTSM}
+
+ASTSM là viết tắt của \textit{Abstract Syntax Tree Simplification Method}, tức là phương pháp đơn giản hóa cây cú pháp trừu tượng. Trong bài báo, ASTSM được sử dụng như một bước tiền xử lý trước khi trích xuất chuỗi opcode từ mã PHP. Mục đích chính của bước này là làm cho biểu diễn opcode trở nên ngắn gọn hơn, ít nhiễu hơn và giữ lại nhiều thông tin có ích hơn cho quá trình phát hiện PHP webshell.
+
+Các tác giả chỉ ra rằng PHP webshell độc hại thường được làm rối chuỗi hoặc che giấu nội dung nhằm vượt qua các thiết bị bảo mật truyền thống. Khi đó, chuỗi opcode sinh ra từ mã PHP có thể trở nên quá dài và chứa nhiều đặc trưng không liên quan đến hành vi độc hại. Nếu đưa trực tiếp những chuỗi opcode dài và nhiễu này vào mô hình học sâu, mô hình có thể khó học được đặc trưng quan trọng của webshell, từ đó làm giảm hiệu quả phát hiện~\cite{xie2024phpwebshell}.
+
+Vì vậy, ASTSM được sử dụng để xử lý mã PHP ở mức cây cú pháp trừu tượng trước khi sinh opcode. Thay vì rút gọn opcode sau khi đã được tạo ra, ASTSM can thiệp sớm hơn bằng cách đơn giản hóa cấu trúc của chương trình. Phương pháp này áp dụng các chiến lược đơn giản hóa khác nhau cho ba nhóm node chính trong cây cú pháp trừu tượng, bao gồm \textit{statement node}, \textit{expression node} và \textit{scalar node}~\cite{xie2024phpwebshell}.
+
+Có thể hiểu đơn giản, ASTSM đóng vai trò như một bước “làm sạch” và “rút gọn” biểu diễn của mã PHP. Sau khi cây cú pháp trừu tượng được đơn giản hóa, chuỗi opcode sinh ra có xu hướng ngắn hơn và tập trung hơn vào các thao tác quan trọng. Điều này giúp mô hình EDRN ở bước sau dễ học được đặc trưng của PHP webshell hơn, đặc biệt trong trường hợp mã độc đã bị làm rối hoặc chứa nhiều đoạn mã dư thừa.
+
+Tóm lại, mục đích của ASTSM không phải là trực tiếp phân loại mã PHP là độc hại hay bình thường, mà là cải thiện chất lượng dữ liệu đầu vào cho mô hình phát hiện. Đây là một điểm quan trọng của bài báo, vì hiệu quả của mô hình học sâu không chỉ phụ thuộc vào kiến trúc mô hình, mà còn phụ thuộc rất lớn vào cách biểu diễn và tiền xử lý dữ liệu ban đầu.
+
+\subsection{Các loại node được xử lý}
+\begin{itemize}
+    \item Statement node: các node liên quan đến câu lệnh.
+    \item Expression node: các node liên quan đến biểu thức, phép gán, biến, toán tử.
+    \item Scalar node: các giá trị cụ thể như chuỗi, số, boolean.
+\end{itemize}
+
+
+\subsection{Ý tưởng xử lý biến và hàm}
+\begin{itemize}
+    \item Q dùng để lưu các biến đã được gán giá trị trước đó.
+    \item R dùng để lưu các hàm tự định nghĩa trong mã PHP.
+    \item Z dùng để lưu các hàm có số lượng tham số khi gọi không khớp với định nghĩa.
+\end{itemize}
+
+
+\section{Trích xuất và biểu diễn chuỗi opcode}
+
+Sau khi cây cú pháp trừu tượng được xử lý bằng ASTSM, bước tiếp theo trong quy trình là trích xuất chuỗi opcode từ mã PHP. Opcode có thể hiểu là các lệnh trung gian được sinh ra trong quá trình PHP xử lý mã nguồn trước khi thực thi. Thay vì phân tích trực tiếp mã PHP ở dạng văn bản, việc sử dụng opcode giúp mô hình tiếp cận chương trình ở mức gần hơn với quá trình thực thi.
+
+Trong bài báo, công cụ VLD được sử dụng để trích xuất chuỗi opcode từ các tập tin PHP. Sau khi mã PHP được phân tích và đơn giản hóa, VLD sinh ra một chuỗi opcode tương ứng với các thao tác mà chương trình sẽ thực hiện. Ví dụ, một đoạn mã PHP có thể được biểu diễn thành chuỗi các opcode như \texttt{FETCH\_R}, \texttt{FETCH\_DIM\_R}, \texttt{INCLUDE\_OR\_EVAL} hoặc \texttt{RETURN}. Chuỗi opcode này sau đó được dùng làm dữ liệu đầu vào cho các bước biểu diễn và phân loại tiếp theo~\cite{xie2024phpwebshell}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{php_webshell_opcode_sequence.png}
+    \caption{Ví dụ PHP webshell và chuỗi opcode tương ứng, tham khảo từ~\cite{xie2024phpwebshell}}
+    \label{fig:php_opcode_sequence}
+\end{figure}
+
+Việc sử dụng opcode có một số ưu điểm trong bài toán phát hiện PHP webshell. Trước hết, opcode phản ánh một phần hành vi thực thi của chương trình, do đó có thể giúp nhận diện các thao tác đáng ngờ tốt hơn so với việc chỉ tìm kiếm từ khóa trong mã nguồn. Ngoài ra, các mẫu webshell bị làm rối mã ở mức văn bản vẫn có thể để lại những dấu hiệu nhất định trong chuỗi opcode sau khi được phân tích.
+
+Tuy nhiên, nếu trích xuất opcode trực tiếp từ mã PHP bị làm rối, chuỗi opcode có thể trở nên rất dài và chứa nhiều thành phần gây nhiễu. Đây là lý do bài báo không đưa mã PHP trực tiếp vào VLD ngay từ đầu, mà thực hiện bước đơn giản hóa cây cú pháp trừu tượng bằng ASTSM trước. Sau khi AST được rút gọn, chuỗi opcode sinh ra có xu hướng ngắn hơn, ít nhiễu hơn và tập trung hơn vào các thao tác có ý nghĩa cho việc phát hiện webshell.
+
+Về mặt hình thức, giả sử tập dữ liệu có $T$ chuỗi opcode, ta có thể ký hiệu tập này là:
+
+\begin{equation}
+U = \{O_1, O_2, ..., O_T\}
+\end{equation}
+
+Trong đó, chuỗi opcode thứ $t$ được biểu diễn như sau:
+
+\begin{equation}
+O_t = [w_{t,1}, w_{t,2}, w_{t,3}, ..., w_{t,L_t}]
+\end{equation}
+
+Ở đây, $w_{t,l}$ là opcode thứ $l$ trong chuỗi opcode thứ $t$, còn $L_t$ là độ dài của chuỗi opcode đó. Do mỗi tập tin PHP có cấu trúc và độ phức tạp khác nhau, độ dài chuỗi opcode giữa các mẫu cũng có thể khác nhau~\cite{xie2024phpwebshell}.
+
+Sau khi trích xuất opcode, bài báo sử dụng Word2Vec để chuyển từng opcode thành vector số. Lý do cần bước này là vì mô hình học sâu không thể xử lý trực tiếp các ký hiệu opcode ở dạng chuỗi văn bản. Word2Vec giúp ánh xạ mỗi opcode thành một vector liên tục, trong đó các opcode thường xuất hiện trong ngữ cảnh tương tự có thể có biểu diễn gần nhau hơn trong không gian vector.
+
+Nếu gọi vector biểu diễn của chuỗi opcode thứ $t$ là $V_t$, ta có:
+
+\begin{equation}
+V_t = [v_{t,1}, v_{t,2}, v_{t,3}, ..., v_{t,L_t}]
+\end{equation}
+
+Trong đó, $v_{t,l}$ là vector biểu diễn cho opcode $w_{t,l}$. Trong bài báo, số chiều của vector Word2Vec được đặt là 100 nhằm hạn chế tình trạng ma trận biểu diễn quá thưa và vẫn giữ đủ thông tin cho quá trình học của mô hình~\cite{xie2024phpwebshell}.
+
+Như vậy, sau bước trích xuất và biểu diễn, mỗi tập tin PHP ban đầu được chuyển thành một chuỗi vector opcode. Chuỗi vector này là đầu vào trực tiếp cho mô hình EDRN ở bước tiếp theo. Có thể xem đây là bước trung gian quan trọng, giúp chuyển dữ liệu từ mã nguồn PHP sang dạng số phù hợp cho mô hình học sâu.
+
+\section{Mô hình EDRN}
+
+EDRN, viết tắt của \textit{Explicit Duration Recurrent Network}, là mô hình học sâu được sử dụng để phân loại chuỗi opcode trong bài báo. Đây là một dạng mạng hồi quy dựa trên mô hình \textit{hidden semi-Markov model} mở rộng, có khả năng học các trạng thái ẩn cùng với thời lượng tồn tại của chúng~\cite{xie2024phpwebshell}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{edrn_unit_structure.png}
+    \caption{Cấu trúc một đơn vị EDRN, tham khảo từ~\cite{xie2024phpwebshell}}
+    \label{fig:edrn_unit}
+\end{figure}
+
+Trong bài toán phát hiện PHP webshell, dữ liệu đầu vào của mô hình là chuỗi vector opcode sau khi đã được xử lý bởi ASTSM và biểu diễn bằng Word2vec. Do opcode xuất hiện theo thứ tự thực thi của chương trình, việc sử dụng mô hình có khả năng học dữ liệu tuần tự là phù hợp. EDRN giúp mô hình học được mối quan hệ giữa các opcode, đồng thời xét đến việc một trạng thái hành vi có thể kéo dài qua nhiều bước trong chuỗi. Hình~\ref{fig:edrn_unit} minh họa cấu trúc một đơn vị EDRN được sử dụng trong bài báo. Các cổng trong mô hình giúp kiểm soát luồng thông tin qua từng bước của chuỗi opcode, từ đó hỗ trợ mô hình học được đặc trưng tuần tự phục vụ cho việc phân loại.
+
+Có thể hiểu đơn giản, EDRN không chỉ quan tâm opcode hiện tại là gì, mà còn xem xét trạng thái hành vi của chuỗi đang diễn ra như thế nào và kéo dài trong bao lâu. Điều này hữu ích với PHP webshell, vì hành vi độc hại thường không nằm ở một opcode riêng lẻ mà được hình thành từ nhiều thao tác liên tiếp như nhận đầu vào, xử lý chuỗi, giải mã và thực thi lệnh.
+
+Trong bài báo, EDRN được so sánh với các mô hình hồi quy khác như SimpleRNN, LSTM, PLSTM và GRU. Kết quả thực nghiệm cho thấy EDRN đạt hiệu quả tốt, đặc biệt khi số lượng dữ liệu huấn luyện còn hạn chế~\cite{xie2024phpwebshell}. Vì vậy, EDRN đóng vai trò là mô hình phân loại chính trong quy trình phát hiện PHP webshell.
+\begin{center}
+\textbf{END}
+\end{center}

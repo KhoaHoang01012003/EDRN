@@ -1,1 +1,0 @@
-{"nodeType": "Stmt_List", "stmts": [{"nodeType": "Stmt_InlineHTML", "value": "<?xml:stylesheet version=\"1.0\" xmlns:xsl=\"http://www.w3.org/1999/XSL/Transform\" xmlns:zcg=\"http://php.net/xsl\">\n <xsl:template match=\"/root\">\n    <xsl:value-of select=\"zcg:function('assert',string(.))\"/>\n </xsl:template>\n</xsl:stylesheet>\n"}]}

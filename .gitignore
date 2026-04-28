@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.tmp_runtime/
+
+web_runtime/
+web_runtime_test/
+web_runtime*/
+
+data/
+metadata/
+runs/
+vendor/
+test_inputs/
+
+*.analysis.json
+
+data/demo_php/*.ast.json
+data/demo_php/*.astsm.json
+
+*.zip
+*.pt
+*.pth
+*.npz
+*.model
+*.vec
+
+PHP-based malicious webshell detection based on abstract syntax tree.pdf
+PHP-based malicious webshell detection based on abstract syntax tree.extracted.txt
+PHP_Webshell_Mechanism_Presentation.pptx
+tmp_astsm_check.php
