@@ -1,0 +1,74 @@
+[
+  {
+    "testcase": "TC01",
+    "file": "TC01_benign.php",
+    "type": "PHP binh thuong",
+    "status": "Success",
+    "verdict": "allow",
+    "malicious_probability": 0.2805,
+    "benign_probability": 0.7195,
+    "dangerous_sinks": "",
+    "external_inputs": "$_COOKIE, $_GET, $_POST, $_SERVER",
+    "total_opcodes": 461
+  },
+  {
+    "testcase": "TC02",
+    "file": "TC02_plain_webshell.php",
+    "type": "PHP webshell ro rang",
+    "status": "Success",
+    "verdict": "block",
+    "malicious_probability": 0.9982,
+    "benign_probability": 0.0018,
+    "dangerous_sinks": "shell_exec, system",
+    "external_inputs": "$_GET, $_POST",
+    "total_opcodes": 18
+  },
+  {
+    "testcase": "TC03",
+    "file": "TC03_encoding_webshell.php",
+    "type": "PHP webshell dung encoding",
+    "status": "Success",
+    "verdict": "block",
+    "malicious_probability": 0.9925,
+    "benign_probability": 0.0075,
+    "dangerous_sinks": "base64_decode",
+    "external_inputs": "$_POST",
+    "total_opcodes": 14
+  },
+  {
+    "testcase": "TC04",
+    "file": "TC04_string_transform_webshell.php",
+    "type": "PHP webshell dung bien doi chuoi",
+    "status": "Success",
+    "verdict": "block",
+    "malicious_probability": 0.9552,
+    "benign_probability": 0.0448,
+    "dangerous_sinks": "",
+    "external_inputs": "$_GET",
+    "total_opcodes": 23
+  },
+  {
+    "testcase": "TC05",
+    "file": "TC05_compression_webshell.php",
+    "type": "PHP webshell dung nen/giai nen",
+    "status": "Success",
+    "verdict": "block",
+    "malicious_probability": 0.9925,
+    "benign_probability": 0.0075,
+    "dangerous_sinks": "base64_decode",
+    "external_inputs": "$_POST",
+    "total_opcodes": 14
+  },
+  {
+    "testcase": "TC06",
+    "file": "TC06_dynamic_execution.php",
+    "type": "PHP webshell dung thuc thi dong",
+    "status": "Success",
+    "verdict": "allow",
+    "malicious_probability": 0.4523,
+    "benign_probability": 0.5477,
+    "dangerous_sinks": "assert",
+    "external_inputs": "$_REQUEST",
+    "total_opcodes": 11
+  }
+]

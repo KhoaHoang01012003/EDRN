@@ -1,0 +1,45 @@
+project_root: E:\Madoc\EDRN-master (1)\EDRN-master
+
+paths:
+  raw_data: data/raw
+  repos_cache: data/repos_cache
+  ast_dir: data/interim/ast
+  astsm_dir: data/interim/ast_simplified
+  opcode_dir: data/interim/opcodes
+  processed_dir: data/processed
+  metadata_csv: metadata/samples.csv
+  opcode_vocab: metadata/opcode_vocab.json
+  parse_error_log: metadata/parse_errors.log
+  astsm_error_log: metadata/astsm_errors.log
+  clone_error_log: metadata/clone_errors.log
+  opcode_error_log: metadata/opcode_errors.log
+  opcode_stats: metadata/opcode_stats.json
+
+php_parser:
+  mode: php_parser
+  php_bin: C:\Users\ASUS\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe
+  script_path: scripts/php/ast_dump.php
+  timeout_s: 60
+
+opcode:
+  mode: paper_vld_astsm
+  php_bin: C:\Users\ASUS\AppData\Local\Microsoft\WinGet\Packages\PHP.PHP.8.3_Microsoft.Winget.Source_8wekyb3d8bbwe\php.exe
+  timeout_s: 60
+  workers: 4
+  vld_flags:
+    - -dvld.active=1
+    - -dvld.execute=0
+    - -f
+
+astsm:
+  enabled: true
+  mode: php_rewrite
+  rewrite_script: scripts/php/astsm_rewrite.php
+  timeout_s: 60
+  workers: 4
+
+inference:
+  feature_mode: paper_vld_astsm
+
+features:
+  max_len: 512

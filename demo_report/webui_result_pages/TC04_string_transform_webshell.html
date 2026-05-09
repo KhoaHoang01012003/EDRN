@@ -1,0 +1,2598 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDRN Upload Review</title>
+  <style>
+    :root {
+      --bg: #0f1722;
+      --bg-soft: #151f2c;
+      --panel: #182433;
+      --panel-alt: #1d2a3b;
+      --panel-strong: #111a26;
+      --line: #2d3b4e;
+      --line-strong: #405166;
+      --text: #e8edf3;
+      --muted: #9aa8b8;
+      --accent: #4c8bf5;
+      --accent-soft: #162946;
+      --danger: #f26d6d;
+      --danger-soft: #3a2024;
+      --safe: #62c08b;
+      --safe-soft: #1c3328;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+      --mono: "Consolas", "SFMono-Regular", "Liberation Mono", monospace;
+      --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(76, 139, 245, 0.08), transparent 24rem),
+        linear-gradient(180deg, #0d141d 0%, #111a26 100%);
+    }
+
+    .shell {
+      width: min(100%, 1760px);
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 28px 18px 44px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(76, 139, 245, 0.12);
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      letter-spacing: -0.03em;
+    }
+
+    .intro {
+      margin-top: 10px;
+      max-width: 70ch;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.98rem;
+    }
+
+    .top-meta {
+      display: grid;
+      gap: 8px;
+      min-width: 230px;
+      justify-items: end;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .top-meta code {
+      color: var(--text);
+      font-family: var(--mono);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(24, 36, 51, 0.98), rgba(17, 26, 38, 0.98));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .intake {
+      padding: 22px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .intake h2 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    .intake-copy,
+    .meta-text {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .file-zone,
+    .select-wrap,
+    .copy-block,
+    .metric,
+    .signal,
+    .empty-state {
+      background: rgba(29, 42, 59, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .file-zone {
+      display: grid;
+      gap: 8px;
+      padding: 16px;
+    }
+
+    .file-zone strong {
+      font-size: 0.98rem;
+    }
+
+    .file-zone span {
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: #0f1722;
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: #0f1722;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .select-wrap {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+    }
+
+    .select-wrap strong {
+      font-size: 0.92rem;
+    }
+
+    .select-wrap span {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.92rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: #0f1722;
+      color: var(--text);
+      font-family: var(--sans);
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid #4b6ea8;
+      border-radius: 10px;
+      padding: 13px 16px;
+      background: linear-gradient(180deg, #31588e 0%, #26466f 100%);
+      color: #f7fbff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: linear-gradient(180deg, #39639d 0%, #2a4d79 100%);
+    }
+
+    button:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    .progress-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(29, 42, 59, 0.72);
+      border: 1px solid var(--line);
+    }
+
+    .progress-panel.active {
+      display: block;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-stage {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .progress-percent {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #0c131d;
+      border: 1px solid #253244;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3760a5 0%, #4c8bf5 100%);
+      transition: width 0.2s ease;
+    }
+
+    .progress-note {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.92rem;
+    }
+
+    .threshold {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .threshold strong {
+      color: var(--text);
+      font-family: var(--mono);
+    }
+
+    .error {
+      margin: 0;
+      color: var(--danger);
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-col {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .result-shell {
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .report-shell {
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .report-hero {
+      padding: 26px 28px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, #7d4fd6 0%, #9b63d5 55%, #b87be0 100%);
+    }
+
+    .report-hero h2 {
+      font-size: clamp(2.6rem, 6vw, 4rem);
+      font-weight: 300;
+      margin-bottom: 18px;
+    }
+
+    .report-meta-grid {
+      display: grid;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .report-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .report-stat {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(29, 42, 59, 0.72);
+      border: 1px solid var(--line);
+    }
+
+    .report-stat .label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .report-stat .value {
+      font-family: var(--mono);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-weight: 700;
+    }
+
+    .results-list {
+      display: grid;
+      gap: 14px;
+      padding: 22px;
+    }
+
+    .file-card {
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(29, 42, 59, 0.72);
+      overflow: hidden;
+    }
+
+    .file-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+    }
+
+    .file-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .file-card-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .file-card h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .mini-pills,
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #13202f;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-family: var(--mono);
+    }
+
+    .mini-pill.warn {
+      color: #ffe3ac;
+      border-color: rgba(255, 189, 89, 0.28);
+      background: #3a2b12;
+    }
+
+    .mini-pill.danger {
+      color: #ffd4d4;
+      border-color: rgba(242, 109, 109, 0.28);
+      background: var(--danger-soft);
+    }
+
+    .file-card-body {
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      gap: 16px;
+    }
+
+    .tree-panel {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(17, 27, 39, 0.72);
+      border: 1px solid var(--line);
+      overflow: auto;
+      max-height: 72vh;
+      min-height: 320px;
+    }
+
+    .tree-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(29, 42, 59, 0.5);
+    }
+
+    .tree-toolbar-left {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tree-toolbar .tree-title {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .tree-search {
+      width: min(100%, 320px);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0f1722;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    .tree-search::placeholder {
+      color: #708195;
+    }
+
+    .tree-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tree-action {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #111b27;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-transform: none;
+    }
+
+    .tree-action:hover {
+      border-color: var(--line-strong);
+      background: #162131;
+    }
+
+    .tree-view {
+      list-style: none;
+      margin: 0;
+      padding-left: 0;
+    }
+
+    .tree-diagram {
+      display: block;
+      width: 100%;
+    }
+
+    .tree-node {
+      position: relative;
+      margin: 0;
+      padding-left: 0;
+      width: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tree-node > summary.tree-node-card {
+      list-style: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      margin: 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(29, 42, 59, 0.45);
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      word-break: break-word;
+      width: auto;
+      min-width: 320px;
+      max-width: min(92vw, 720px);
+      position: relative;
+    }
+
+    .tree-node[data-tree-role="stmt"] > summary {
+      border-color: rgba(76, 139, 245, 0.38);
+      background: rgba(22, 41, 70, 0.52);
+    }
+
+    .tree-node[data-tree-role="expr"] > summary {
+      border-color: rgba(98, 192, 139, 0.34);
+      background: rgba(21, 51, 40, 0.56);
+    }
+
+    .tree-node[data-tree-role="scalar"] > summary {
+      border-color: rgba(242, 189, 89, 0.35);
+      background: rgba(59, 44, 17, 0.55);
+    }
+
+    .tree-node[data-tree-role="meta"] > summary {
+      border-color: rgba(155, 99, 213, 0.32);
+      background: rgba(42, 28, 58, 0.56);
+    }
+
+    .tree-node[data-tree-role="symbol"] > summary {
+      border-color: rgba(139, 183, 255, 0.28);
+      background: rgba(22, 33, 48, 0.56);
+    }
+
+    .tree-node > summary.tree-node-card::-webkit-details-marker {
+      display: none;
+    }
+
+    .tree-node > summary.tree-node-card::before {
+      content: "â–¸";
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 0.88rem;
+      line-height: 1.4;
+      transform: translateY(1px);
+      transition: transform 0.15s ease;
+    }
+
+    .tree-node[open] > summary.tree-node-card::before {
+      content: "â–¾";
+    }
+
+    .tree-node > summary.tree-node-card::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -24px;
+      width: 2px;
+      height: 24px;
+      transform: translateX(-50%);
+      background: var(--line-strong);
+    }
+
+    .tree-node__label {
+      display: inline-flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .tree-node__kind {
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #c9ddff;
+      font-size: 0.72rem;
+      font-family: var(--sans);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .tree-node[data-tree-role="stmt"] .tree-node__kind {
+      background: rgba(76, 139, 245, 0.16);
+      color: #cfe0ff;
+    }
+
+    .tree-node[data-tree-role="expr"] .tree-node__kind {
+      background: rgba(98, 192, 139, 0.16);
+      color: #d7ffe5;
+    }
+
+    .tree-node[data-tree-role="scalar"] .tree-node__kind {
+      background: rgba(242, 189, 89, 0.16);
+      color: #ffe3ac;
+    }
+
+    .tree-node[data-tree-role="meta"] .tree-node__kind {
+      background: rgba(155, 99, 213, 0.16);
+      color: #efd6ff;
+    }
+
+    .tree-node[data-tree-role="symbol"] .tree-node__kind {
+      background: rgba(139, 183, 255, 0.16);
+      color: #d7e6ff;
+    }
+
+    .tree-node__children {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      gap: 28px;
+      margin-top: 18px;
+      padding-top: 22px;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .tree-node__children::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: min(100%, calc(100% - 120px));
+      height: 2px;
+      transform: translateX(-50%);
+      background: rgba(64, 81, 102, 0.65);
+    }
+
+    .tree-node__children > .tree-node,
+    .tree-node__children > .tree-leaf {
+      flex: 0 0 auto;
+      max-width: none;
+    }
+
+    .tree-node__children .tree-node > summary.tree-node-card::before {
+      color: #8bb7ff;
+    }
+
+    .tree-node__children .tree-node > summary.tree-node-card {
+      background: rgba(17, 27, 39, 0.68);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .tree-leaf {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(17, 27, 39, 0.5);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      word-break: break-word;
+      position: relative;
+      min-width: 240px;
+      max-width: 360px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      align-self: center;
+    }
+
+    .tree-leaf[data-tree-role="stmt"] {
+      border-color: rgba(76, 139, 245, 0.38);
+      background: rgba(22, 41, 70, 0.52);
+    }
+
+    .tree-leaf[data-tree-role="expr"] {
+      border-color: rgba(98, 192, 139, 0.34);
+      background: rgba(21, 51, 40, 0.56);
+    }
+
+    .tree-leaf[data-tree-role="scalar"] {
+      border-color: rgba(242, 189, 89, 0.35);
+      background: rgba(59, 44, 17, 0.55);
+    }
+
+    .tree-leaf[data-tree-role="meta"] {
+      border-color: rgba(155, 99, 213, 0.32);
+      background: rgba(42, 28, 58, 0.56);
+    }
+
+    .tree-leaf[data-tree-role="symbol"] {
+      border-color: rgba(139, 183, 255, 0.28);
+      background: rgba(22, 33, 48, 0.56);
+    }
+
+    .tree-node.tree-match > summary,
+    .tree-leaf.tree-match {
+      box-shadow: 0 0 0 1px rgba(76, 139, 245, 0.35), 0 0 0 4px rgba(76, 139, 245, 0.12);
+      border-color: rgba(76, 139, 245, 0.75);
+    }
+
+    .tree-node.tree-faded > summary,
+    .tree-leaf.tree-faded {
+      opacity: 0.48;
+    }
+
+    .tree-leaf::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      width: 2px;
+      height: 18px;
+      transform: translateX(-50%);
+      background: var(--line-strong);
+    }
+
+    .tree-leaf::after {
+      display: none;
+    }
+
+    .tree-diagram > .tree-node::before,
+    .tree-diagram > .tree-node::after,
+    .tree-diagram > .tree-leaf::before,
+    .tree-diagram > .tree-leaf::after {
+      display: none;
+    }
+
+    .tree-svg-host {
+      position: relative;
+      min-height: 380px;
+      overflow: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(17, 27, 39, 0.72);
+    }
+
+    .tree-svg-host.empty-state {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .tree-empty {
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .tree-svg {
+      display: block;
+      width: 100%;
+      overflow: visible;
+      cursor: grab;
+    }
+
+    .tree-svg.is-dragging {
+      cursor: grabbing;
+    }
+
+    .tree-svg-viewport {
+      transform-origin: 0 0;
+    }
+
+    .tree-svg-link {
+      fill: none;
+      stroke: rgba(139, 183, 255, 0.55);
+      stroke-width: 2;
+    }
+
+    .tree-svg-node {
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.16));
+    }
+
+    .tree-svg-box {
+      fill: rgba(29, 42, 59, 0.92);
+      stroke: var(--line);
+      stroke-width: 1.5;
+      rx: 12;
+      ry: 12;
+    }
+
+    .tree-svg-node[data-role="stmt"] .tree-svg-box {
+      fill: rgba(22, 41, 70, 0.95);
+      stroke: rgba(76, 139, 245, 0.38);
+    }
+
+    .tree-svg-node[data-role="expr"] .tree-svg-box {
+      fill: rgba(21, 51, 40, 0.95);
+      stroke: rgba(98, 192, 139, 0.34);
+    }
+
+    .tree-svg-node[data-role="scalar"] .tree-svg-box {
+      fill: rgba(59, 44, 17, 0.95);
+      stroke: rgba(242, 189, 89, 0.35);
+    }
+
+    .tree-svg-node[data-role="meta"] .tree-svg-box {
+      fill: rgba(42, 28, 58, 0.95);
+      stroke: rgba(155, 99, 213, 0.32);
+    }
+
+    .tree-svg-node[data-role="symbol"] .tree-svg-box {
+      fill: rgba(22, 33, 48, 0.95);
+      stroke: rgba(139, 183, 255, 0.28);
+    }
+
+    .tree-svg-node.is-match .tree-svg-box {
+      stroke: rgba(76, 139, 245, 0.95);
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 0.5rem rgba(76, 139, 245, 0.22));
+    }
+
+    .tree-svg-node.is-faded {
+      opacity: 0.32;
+    }
+
+    .tree-svg-label {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      gap: 6px;
+      align-items: center;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      word-break: break-word;
+      overflow: hidden;
+    }
+
+    .tree-svg-kind {
+      display: inline-flex;
+      align-self: start;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(76, 139, 245, 0.16);
+      color: #d7e6ff;
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .tree-toolbar-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .tree-action.secondary {
+      border-style: dashed;
+    }
+
+    .result-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(76, 139, 245, 0.06), rgba(76, 139, 245, 0));
+    }
+
+    .result-top h2 {
+      font-size: clamp(1.45rem, 2.3vw, 2rem);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #13202f;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 148px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      align-self: start;
+    }
+
+    .badge.block {
+      color: #ffd4d4;
+      background: var(--danger-soft);
+      border-color: rgba(242, 109, 109, 0.28);
+    }
+
+    .badge.allow {
+      color: #d7ffe5;
+      background: var(--safe-soft);
+      border-color: rgba(98, 192, 139, 0.24);
+    }
+
+    .result-body {
+      display: grid;
+      gap: 16px;
+      padding: 22px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 16px;
+      min-height: 96px;
+    }
+
+    .metric .label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .metric .value {
+      font-family: var(--mono);
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-weight: 700;
+    }
+
+    .copy-block {
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .copy-block h3 {
+      font-size: 1.05rem;
+    }
+
+    .signal-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pipeline-list,
+    .flow-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pipeline-step,
+    .flow-step {
+      padding: 16px;
+      position: relative;
+      background: rgba(29, 42, 59, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .pipeline-step::before,
+    .flow-step::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 14px 0 0 14px;
+      background: linear-gradient(180deg, #4c8bf5 0%, #2d5daa 100%);
+    }
+
+    .pipeline-step.danger::before,
+    .flow-step.danger::before {
+      background: linear-gradient(180deg, #f26d6d 0%, #a94444 100%);
+    }
+
+    .pipeline-step.info::before,
+    .flow-step.info::before {
+      background: linear-gradient(180deg, #8bb7ff 0%, #4472c4 100%);
+    }
+
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .step-index,
+    .step-badge {
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      background: #111b27;
+      color: var(--muted);
+    }
+
+    .step-badge.evidence {
+      color: #ffd4d4;
+      border-color: rgba(242, 109, 109, 0.28);
+      background: var(--danger-soft);
+    }
+
+    .signal {
+      padding: 16px;
+      position: relative;
+    }
+
+    .signal::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 14px 0 0 14px;
+      background: linear-gradient(180deg, #4c8bf5 0%, #2d5daa 100%);
+    }
+
+    .signal-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+
+    .signal h4 {
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      letter-spacing: 0.01em;
+    }
+
+    .impact {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(76, 139, 245, 0.2);
+      color: #c9ddff;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .opcodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #111b27;
+      border: 1px solid var(--line);
+      color: #dbe5f0;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .analysis-link {
+      color: #8bb7ff;
+      word-break: break-all;
+    }
+
+    .empty-state {
+      padding: 24px;
+    }
+
+    .empty-state h2 {
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+    }
+
+    code {
+      font-family: var(--mono);
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .intake {
+        position: static;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: start;
+      }
+
+      .top-meta {
+        justify-items: start;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        padding: 18px 12px 32px;
+      }
+
+      .result-top,
+      .stat-grid,
+      .report-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .badge {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="topbar">
+      <div>
+        <div class="eyebrow">EDRN Upload Review</div>
+        <h1>PHP Upload Screening Console</h1>
+        <p class="intro">
+          Scan uploaded PHP files with the current EDRN checkpoint, choose the preprocessing flow,
+          review the resulting sequence, and see where the file was routed after the decision.
+        </p>
+      </div>
+      <div class="top-meta">
+        <div>Model stack: <code>EDRN + Word2Vec</code></div>
+        <div>Decision type: <code>Benign / Malicious</code></div>
+        <div>Threshold: <code>0.50</code></div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <section class="panel intake">
+        <span class="section-kicker">Submission</span>
+        <h2>Queue A File</h2>
+        <p class="intake-copy">
+          Upload PHP files or paste PHP code directly for review. The service will run the full AST -> ASTSM -> VLD pipeline, build the sequence used by Word2Vec and EDRN, and then route the input based on the score.
+        </p>
+
+        <form id="scanForm" method="post" action="/scan" enctype="multipart/form-data">
+          <label class="file-zone">
+            <strong>PHP input</strong>
+            <span>Accepted type: <code>.php</code>. You can upload one file or a whole batch to generate a scanner-style report.</span>
+            <input id="phpFile" type="file" name="php_files" accept=".php" multiple>
+          </label>
+
+          <label class="select-wrap">
+            <strong>Paste PHP content</strong>
+            <span>Optional. Paste raw PHP here to scan immediately without creating a file first.</span>
+            <input id="phpContentName" type="text" name="php_content_name" value="pasted_input.php" placeholder="pasted_input.php">
+            <textarea id="phpContent" name="php_content" placeholder="<?php&#10;echo 'hello';"></textarea>
+          </label>
+
+          <button id="scanButton" type="submit">Run Scan</button>
+        </form>
+
+        <div id="progressPanel" class="progress-panel">
+          <div class="progress-head">
+            <div id="progressStage" class="progress-stage">Preparing upload</div>
+            <div id="progressPercent" class="progress-percent">0%</div>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+          <div id="progressNote" class="progress-note">Waiting for the file transfer to begin.</div>
+        </div>
+
+        <div class="threshold">Malicious threshold: <strong>0.50</strong></div>
+        <p id="formError" class="error hidden"></p>
+      </section>
+
+      <section class="result-col">
+        <div id="resultRoot">
+          
+          <section class="panel report-shell">
+            <div class="report-hero">
+              <h2>Report</h2>
+              <div class="report-meta-grid">
+                <div>Scan date: 2026-04-30 13:11:48</div>
+                <div>Pipeline: paper_vld_astsm</div>
+                <div>Files analyzed: 1 | Files infected: 1</div>
+              </div>
+            </div>
+
+            <div class="report-summary">
+              <div class="report-stat">
+                <div class="label">Files Analyzed</div>
+                <div class="value">1</div>
+              </div>
+              <div class="report-stat">
+                <div class="label">Malicious</div>
+                <div class="value">1</div>
+              </div>
+              <div class="report-stat">
+                <div class="label">Benign</div>
+                <div class="value">0</div>
+              </div>
+            </div>
+
+            <div class="results-list">
+              
+              <details class="file-card" open>
+                <summary>
+                  <div class="file-card-head">
+                    <div>
+                      <h3>TC04_string_transform_webshell.php</h3>
+                      <div class="mini-pills">
+                        <span class="mini-pill">Pipeline: paper_vld_astsm</span>
+                        <span class="mini-pill">Source: paper_vld_astsm</span>
+                        <span class="mini-pill">Seq: 23</span>
+                        
+                        <span class="mini-pill warn">Signals: 10</span>
+                        
+                        
+                        <span class="mini-pill danger">Evidence: 2</span>
+                        
+                      </div>
+                    </div>
+                    <span class="badge block">MALICIOUS</span>
+                  </div>
+                </summary>
+
+                <div class="file-card-body">
+                  <div class="copy-block">
+                    <h3>1. Quick Verdict</h3>
+                    <div class="stat-grid">
+                      <div class="metric">
+                        <div class="label">Verdict</div>
+                        <div class="value">Malicious</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Confidence</div>
+                        <div class="value">0.9552</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Risk</div>
+                        <div class="value">Critical</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Input Type</div>
+                        <div class="value">file upload</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Processing Status</div>
+                        <div class="value">Success</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Model Version</div>
+                        <div class="value">best.pt</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">ASTSM Applied</div>
+                        <div class="value">Yes</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Opcode Extracted</div>
+                        <div class="value">Yes</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>2. Why Flagged?</h3>
+                    <div class="signal-list">
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div><h4>External input detected: $_GET</h4></div>
+                        </div>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div><h4>Top opcode contributor: SEND_VAL (impact 0.1291)</h4></div>
+                        </div>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div><h4>Model malicious confidence: 0.9552</h4></div>
+                        </div>
+                      </article>
+                      
+                      
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>External Inputs</h4>
+                            <p class="meta-text">$_GET</p>
+                          </div>
+                        </div>
+                      </article>
+                      
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>3. Pipeline Analysis</h3>
+                    <div class="stat-grid">
+                      <div class="metric">
+                        <div class="label">AST Nodes</div>
+                        <div class="value">37 -> 37</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">AST Reduction</div>
+                        <div class="value">0.00%</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Opcode Length</div>
+                        <div class="value">23 -> 23</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Opcode Reduction</div>
+                        <div class="value">0.00%</div>
+                      </div>
+                    </div>
+                    <div class="signal-list">
+                      
+                      <p class="meta-text">No structural reduction was measured for this sample in the current pipeline.</p>
+                      
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>4. AST / ASTSM Comparison</h3>
+                    <div class="stat-grid">
+                      <div class="metric">
+                        <div class="label">AST Overview</div>
+                        <div class="value">37 / stmt 5 / expr 16 / scalar 6</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">AST Depth</div>
+                        <div class="value">10</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">ASTSM Overview</div>
+                        <div class="value">37 / stmt 5 / expr 16 / scalar 6</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Q / R / Z</div>
+                        <div class="value">0 / 0 / 0</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>Pipeline Steps</h3>
+                    <div class="pipeline-list">
+                      
+                      
+                      <article class="pipeline-step info">
+                        <div class="step-head">
+                          <div><h4>Read PHP file</h4></div>
+                          <span class="step-index">step 1</span>
+                        </div>
+                        <p class="meta-text">The uploaded PHP file is prepared for structural analysis.</p>
+                      </article>
+                      
+                      <article class="pipeline-step info">
+                        <div class="step-head">
+                          <div><h4>Build AST</h4></div>
+                          <span class="step-index">step 2</span>
+                        </div>
+                        <p class="meta-text">The source code is parsed into an abstract syntax tree so the system can inspect behavior, not just raw text.</p>
+                      </article>
+                      
+                      <article class="pipeline-step normal">
+                        <div class="step-head">
+                          <div><h4>Apply ASTSM</h4></div>
+                          <span class="step-index">step 3</span>
+                        </div>
+                        <p class="meta-text">ASTSM simplifies the tree to expose clearer behavior before extraction.</p>
+                      </article>
+                      
+                      <article class="pipeline-step normal">
+                        <div class="step-head">
+                          <div><h4>Extract sequence</h4></div>
+                          <span class="step-index">step 4</span>
+                        </div>
+                        <p class="meta-text">The system builds the sequence used for classification from paper_vld_astsm.</p>
+                      </article>
+                      
+                      <article class="pipeline-step normal">
+                        <div class="step-head">
+                          <div><h4>Word2Vec embedding</h4></div>
+                          <span class="step-index">step 5</span>
+                        </div>
+                        <p class="meta-text">Each sequence item is converted into a dense vector representation.</p>
+                      </article>
+                      
+                      <article class="pipeline-step normal">
+                        <div class="step-head">
+                          <div><h4>EDRN inference</h4></div>
+                          <span class="step-index">step 6</span>
+                        </div>
+                        <p class="meta-text">EDRN scores the embedded sequence and compares it against threshold 0.50.</p>
+                      </article>
+                      
+                      <article class="pipeline-step danger">
+                        <div class="step-head">
+                          <div><h4>Final decision</h4></div>
+                          <span class="step-index">step 7</span>
+                        </div>
+                        <p class="meta-text">The file is classified as malicious.</p>
+                      </article>
+                      
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>AST Tree</h3>
+                    <div class="tree-panel">
+                      <div class="tree-toolbar">
+                        <div class="tree-toolbar-left">
+                          <div class="tree-title">AST structure</div>
+                          <input class="tree-search" type="search" data-tree-search="ast" placeholder="Search AST nodes">
+                        </div>
+                        <div class="tree-toolbar-controls">
+                          <button type="button" class="tree-action secondary" data-tree-action="zoom-out">Zoom -</button>
+                          <button type="button" class="tree-action secondary" data-tree-action="zoom-in">Zoom +</button>
+                          <button type="button" class="tree-action secondary" data-tree-action="fit">Fit to view</button>
+                          <button type="button" class="tree-action" data-tree-action="expand">Expand all</button>
+                          <button type="button" class="tree-action" data-tree-action="collapse">Collapse all</button>
+                        </div>
+                      </div>
+                      <div class="tree-svg-host" data-tree-kind="ast" data-tree-empty="AST unavailable" data-tree-json="{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $part&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Name&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[1]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Name\u0027, \u0027name\u0027: \u0027strrev\u0027}&#34;}], &#34;label&#34;: &#34;Expr_Assign&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $fn&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Name&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[3]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Name\u0027, \u0027name\u0027: \u0027str_replace\u0027}&#34;}], &#34;label&#34;: &#34;Expr_Assign&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $cmd&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Name&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[2]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Name\u0027, \u0027name\u0027: \u0027substr\u0027}&#34;}], &#34;label&#34;: &#34;Expr_Assign&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $fn&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: cmd&#34;}], &#34;label&#34;: &#34;value -\u003e Variable $cmd&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[1]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Expr_Variable\u0027, \u0027name\u0027: \u0027fn\u0027}&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}], &#34;label&#34;: &#34;List[4]&#34;}], &#34;label&#34;: &#34;Stmt_List | nodes=37&#34;}"></div>
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>ASTSM Tree</h3>
+                    <div class="tree-panel">
+                      <div class="tree-toolbar">
+                        <div class="tree-toolbar-left">
+                          <div class="tree-title">ASTSM structure</div>
+                          <input class="tree-search" type="search" data-tree-search="astsm" placeholder="Search ASTSM nodes">
+                        </div>
+                        <div class="tree-toolbar-controls">
+                          <button type="button" class="tree-action secondary" data-tree-action="zoom-out">Zoom -</button>
+                          <button type="button" class="tree-action secondary" data-tree-action="zoom-in">Zoom +</button>
+                          <button type="button" class="tree-action secondary" data-tree-action="fit">Fit to view</button>
+                          <button type="button" class="tree-action" data-tree-action="expand">Expand all</button>
+                          <button type="button" class="tree-action" data-tree-action="collapse">Collapse all</button>
+                        </div>
+                      </div>
+                      <div class="tree-svg-host" data-tree-kind="astsm" data-tree-empty="ASTSM tree unavailable" data-tree-json="{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $part&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Name&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[1]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Name\u0027, \u0027name\u0027: \u0027strrev\u0027}&#34;}], &#34;label&#34;: &#34;Expr_Assign&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $fn&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Name&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[3]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Name\u0027, \u0027name\u0027: \u0027str_replace\u0027}&#34;}], &#34;label&#34;: &#34;Expr_Assign&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $cmd&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Name&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: None&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;value -\u003e ...&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;byRef: False&#34;}, {&#34;children&#34;: [], &#34;label&#34;: &#34;unpack: False&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[2]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Name\u0027, \u0027name\u0027: \u0027substr\u0027}&#34;}], &#34;label&#34;: &#34;Expr_Assign&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;Variable $fn&#34;}, {&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [{&#34;children&#34;: [], &#34;label&#34;: &#34;name: cmd&#34;}], &#34;label&#34;: &#34;value -\u003e Variable $cmd&#34;}], &#34;label&#34;: &#34;Arg&#34;}], &#34;label&#34;: &#34;List[1]&#34;}], &#34;label&#34;: &#34;FuncCall {\u0027nodeType\u0027: \u0027Expr_Variable\u0027, \u0027name\u0027: \u0027fn\u0027}&#34;}], &#34;label&#34;: &#34;Stmt_Expression&#34;}], &#34;label&#34;: &#34;List[4]&#34;}], &#34;label&#34;: &#34;Stmt_List | nodes=37&#34;}"></div>
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>5. Explainability</h3>
+                    <div class="flow-list">
+                      
+                      <article class="flow-step danger">
+                        <div class="step-head">
+                          <div><h4>Assignment</h4></div>
+                          <span class="step-badge evidence">Evidence</span>
+                        </div>
+                        <p class="meta-text">$cmd receives substr($_GET[&#39;c&#39;] op &#39;&#39;, 0) from controllable input</p>
+                      </article>
+                      
+                      <article class="flow-step danger">
+                        <div class="step-head">
+                          <div><h4>Function call</h4></div>
+                          <span class="step-badge evidence">Evidence</span>
+                        </div>
+                        <p class="meta-text">substr($_GET[&#39;c&#39;] op &#39;&#39;, 0) consumes controllable input</p>
+                      </article>
+                      
+                      
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>Opcode Signals</h3>
+                    <div class="signal-list">
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>SEND_VAL</h4>
+                            <p class="meta-text">Occurrences: 5</p>
+                          </div>
+                          <span class="impact">impact 0.1291</span>
+                        </div>
+                        <p class="meta-text">Constant or literal passing. Repeated literal flow may indicate payload assembly.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>INIT_FCALL</h4>
+                            <p class="meta-text">Occurrences: 3</p>
+                          </div>
+                          <span class="impact">impact 0.0862</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>DO_ICALL</h4>
+                            <p class="meta-text">Occurrences: 3</p>
+                          </div>
+                          <span class="impact">impact 0.0848</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>FETCH_IS</h4>
+                            <p class="meta-text">Occurrences: 1</p>
+                          </div>
+                          <span class="impact">impact 0.0230</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>SEND_VAR</h4>
+                            <p class="meta-text">Occurrences: 1</p>
+                          </div>
+                          <span class="impact">impact 0.0210</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>FETCH_DIM_IS</h4>
+                            <p class="meta-text">Occurrences: 1</p>
+                          </div>
+                          <span class="impact">impact -0.0021</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>INIT_DYNAMIC_CALL</h4>
+                            <p class="meta-text">Occurrences: 1</p>
+                          </div>
+                          <span class="impact">impact -0.0045</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>QM_ASSIGN</h4>
+                            <p class="meta-text">Occurrences: 1</p>
+                          </div>
+                          <span class="impact">impact -0.0118</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>COALESCE</h4>
+                            <p class="meta-text">Occurrences: 1</p>
+                          </div>
+                          <span class="impact">impact -0.0156</span>
+                        </div>
+                        <p class="meta-text">This opcode had measurable influence on the malicious score.</p>
+                      </article>
+                      
+                      <article class="signal">
+                        <div class="signal-title">
+                          <div>
+                            <h4>ASSIGN</h4>
+                            <p class="meta-text">Occurrences: 3</p>
+                          </div>
+                          <span class="impact">impact -0.0162</span>
+                        </div>
+                        <p class="meta-text">Assignment operation. A long chain of assignments can propagate attacker-controlled data.</p>
+                      </article>
+                      
+                      
+                    </div>
+                  </div>
+
+                  <div class="copy-block">
+                    <h3>6. Technical Detail</h3>
+                    <div class="stat-grid">
+                      <div class="metric">
+                        <div class="label">Opcode Source</div>
+                        <div class="value">paper_vld_astsm</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Sequence Length</div>
+                        <div class="value">23</div>
+                      </div>
+                      <div class="metric">
+                        <div class="label">Scan Time</div>
+                        <div class="value">7907 ms</div>
+                      </div>
+                    </div>
+                    
+                    <p class="meta-text">Rewritten PHP: E:\EDRN\EDRN\demo_report\web_runtime\analysis\1777529500866_1_TC04_string_transform_webshell.astsm.rewritten.php</p>
+                    
+                    <p class="meta-text">Stored path: E:\EDRN\EDRN\demo_report\web_runtime\blocked\1777529500866_1_TC04_string_transform_webshell.php</p>
+                  </div>
+                </div>
+              </details>
+              
+            </div>
+          </section>
+          
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("scanForm");
+    const fileInput = document.getElementById("phpFile");
+    const phpContentInput = document.getElementById("phpContent");
+    const scanButton = document.getElementById("scanButton");
+    const progressPanel = document.getElementById("progressPanel");
+    const progressBar = document.getElementById("progressBar");
+    const progressStage = document.getElementById("progressStage");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressNote = document.getElementById("progressNote");
+    const resultRoot = document.getElementById("resultRoot");
+    const formError = document.getElementById("formError");
+
+    function showError(message) {
+      formError.textContent = message;
+      formError.classList.remove("hidden");
+    }
+
+    function clearError() {
+      formError.textContent = "";
+      formError.classList.add("hidden");
+    }
+
+    function setProgress(percent, stage, note) {
+      progressPanel.classList.add("active");
+      progressBar.style.width = `${percent}%`;
+      progressStage.textContent = stage;
+      progressPercent.textContent = `${percent}%`;
+      progressNote.textContent = note;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderSignals(signals) {
+      if (!signals || signals.length === 0) {
+        return '<p class="meta-text">No opcode-level explanation was generated for this sample.</p>';
+      }
+      return signals.map((signal) => `
+        <article class="signal">
+          <div class="signal-title">
+            <div>
+              <h4>${escapeHtml(signal.opcode)}</h4>
+              <p class="meta-text">Occurrences: ${escapeHtml(signal.count)}</p>
+            </div>
+            <span class="impact">impact ${Number(signal.impact).toFixed(4)}</span>
+          </div>
+          <p class="meta-text">${escapeHtml(signal.reason)}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderReductionStats(items) {
+      if (!items || items.length === 0) {
+        return '<p class="meta-text">No structural reduction was measured for this sample in the current pipeline.</p>';
+      }
+      return items.map((item) => `
+        <article class="signal">
+          <div class="signal-title">
+            <div>
+              <h4>${escapeHtml(item.label)}</h4>
+              <p class="meta-text">${escapeHtml(item.before)} -> ${escapeHtml(item.after)}</p>
+            </div>
+            <span class="impact">-${escapeHtml(item.delta)}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderReasonList(items, emptyLabel) {
+      if (!items || items.length === 0) {
+        return `<p class="meta-text">${escapeHtml(emptyLabel)}</p>`;
+      }
+      return items.map((item) => `
+        <article class="signal">
+          <div class="signal-title">
+            <div><h4>${escapeHtml(item)}</h4></div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderOpcodes(opcodes) {
+      if (!opcodes || opcodes.length === 0) {
+        return '<p class="meta-text">No sequence tokens were extracted.</p>';
+      }
+      return opcodes.map((opcode) => `<span class="chip">${escapeHtml(opcode)}</span>`).join("");
+    }
+
+    function pipelineStepsFor(result) {
+      const threshold = Number(result.threshold || 0).toFixed(2);
+      return [
+        {
+          index: "1",
+          title: "Read PHP file",
+          detail: "The uploaded PHP file is prepared for structural analysis.",
+          severity: "info",
+        },
+        {
+          index: "2",
+          title: "Build AST",
+          detail: "The source code is parsed into an abstract syntax tree so the system can inspect behavior, not just raw text.",
+          severity: "info",
+        },
+        {
+          index: "3",
+          title: "ASTSM simplification",
+          detail: result.used_astsm
+            ? "ASTSM simplifies the tree to expose clearer behavior before extraction."
+            : "This mode skips ASTSM simplification and keeps the tree/source closer to the original file.",
+          severity: "normal",
+        },
+        {
+          index: "4",
+          title: "Sequence extraction",
+          detail: `The system builds the sequence used for classification from ${result.opcode_mode || ""}.`,
+          severity: "normal",
+        },
+        {
+          index: "5",
+          title: "Word2Vec embedding",
+          detail: "Each sequence item is converted into a dense vector representation.",
+          severity: "normal",
+        },
+        {
+          index: "6",
+          title: "EDRN inference",
+          detail: `EDRN scores the embedded sequence and compares it against threshold ${threshold}.`,
+          severity: "normal",
+        },
+        {
+          index: "7",
+          title: "Final decision",
+          detail: String(result.verdict || "").toLowerCase() === "block"
+            ? "The file is classified as malicious."
+            : "The file is classified as benign.",
+          severity: String(result.verdict || "").toLowerCase() === "block" ? "danger" : "info",
+        },
+      ];
+    }
+
+    function renderPipeline(steps) {
+      return steps.map((step) => `
+        <article class="pipeline-step ${escapeHtml(step.severity || "normal")}">
+          <div class="step-head">
+            <div>
+              <h4>${escapeHtml(step.title || "")}</h4>
+            </div>
+            <span class="step-index">step ${escapeHtml(step.index || "")}</span>
+          </div>
+          <p class="meta-text">${escapeHtml(step.detail || "")}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderFlowSteps(flowSteps) {
+      const evidenceSteps = (flowSteps || []).filter((step) => step && step.evidence);
+      if (evidenceSteps.length === 0) {
+        return '<p class="meta-text">No strong evidence step was extracted for this sample.</p>';
+      }
+      return evidenceSteps.map((step) => `
+        <article class="flow-step ${escapeHtml(step.severity || "normal")}">
+          <div class="step-head">
+            <div>
+              <h4>${escapeHtml(step.title || "")}</h4>
+            </div>
+            <span class="step-badge ${step.evidence ? "evidence" : ""}">${step.evidence ? "Evidence" : escapeHtml(String(step.severity || "normal"))}</span>
+          </div>
+          <p class="meta-text">${escapeHtml(step.detail || "")}</p>
+        </article>
+      `).join("");
+    }
+
+    function classifyTreeRole(label) {
+      const text = String(label || "");
+      if (/^Stmt_/.test(text)) return "stmt";
+      if (/^Expr_/.test(text)) return "expr";
+      if (/^Scalar_/.test(text)) return "scalar";
+      if (/^(List|Array|Param|Arg|Name|Identifier|VarLikeIdentifier|ReturnType)/.test(text)) return "meta";
+      if (/^(Variable|FuncCall|MethodCall|StaticCall|PropertyFetch|StaticPropertyFetch)/.test(text)) return "symbol";
+      return "node";
+    }
+
+    function createTreeHostMarkup(tree, kind, emptyLabel) {
+      const encoded = encodeURIComponent(JSON.stringify(tree || null));
+      return `<div class="tree-svg-host" data-tree-kind="${escapeHtml(kind)}" data-tree-empty="${escapeHtml(emptyLabel)}" data-tree-json="${encoded}"></div>`;
+    }
+
+    function parseTreeJsonValue(value) {
+      const raw = String(value || "").trim();
+      if (!raw) {
+        return null;
+      }
+      try {
+        return JSON.parse(decodeURIComponent(raw));
+      } catch (decodeError) {
+        try {
+          return JSON.parse(raw);
+        } catch (jsonError) {
+          return null;
+        }
+      }
+    }
+
+    function treeBoxMetrics(label) {
+      const text = String(label || "Node");
+      const lines = Math.max(1, Math.ceil(text.length / 28));
+      const width = Math.min(360, Math.max(180, 40 + Math.max(...text.split(/\s+/).map((word) => word.length), 0) * 8.5, Math.min(text.length * 7.8 + 46, 360)));
+      const height = Math.max(56, 24 + lines * 18);
+      return { width, height, lines };
+    }
+
+    function buildTreeLayout(node, options, depth = 0) {
+      if (!node || !node.label) {
+        return null;
+      }
+      const role = classifyTreeRole(node.label);
+      const limit = Number.isFinite(options.maxDepth) ? options.maxDepth : Infinity;
+      const box = treeBoxMetrics(node.label);
+      const rawChildren = Array.isArray(node.children) ? node.children : [];
+      const visibleChildren = depth >= limit ? [] : rawChildren.map((child) => buildTreeLayout(child, options, depth + 1)).filter(Boolean);
+      const childGap = options.childGap;
+      const levelGap = options.levelGap;
+      const childrenWidth = visibleChildren.length
+        ? visibleChildren.reduce((sum, child) => sum + child.subtreeWidth, 0) + childGap * (visibleChildren.length - 1)
+        : 0;
+      const subtreeWidth = Math.max(box.width, childrenWidth);
+      return {
+        label: node.label,
+        role,
+        boxWidth: box.width,
+        boxHeight: box.height,
+        subtreeWidth,
+        children: visibleChildren,
+        depth,
+        levelGap,
+      };
+    }
+
+    function placeTreeLayout(node, x, y, options) {
+      if (!node) {
+        return;
+      }
+      node.x = x + (node.subtreeWidth - node.boxWidth) / 2;
+      node.y = y;
+      node.centerX = node.x + node.boxWidth / 2;
+      node.centerY = node.y + node.boxHeight / 2;
+      if (!node.children.length) {
+        node.height = node.boxHeight;
+        return;
+      }
+      const childrenWidth = node.children.reduce((sum, child) => sum + child.subtreeWidth, 0) + options.childGap * (node.children.length - 1);
+      let cursorX = x + (node.subtreeWidth - childrenWidth) / 2;
+      const childY = y + node.boxHeight + options.levelGap;
+      node.children.forEach((child) => {
+        placeTreeLayout(child, cursorX, childY, options);
+        cursorX += child.subtreeWidth + options.childGap;
+      });
+      const childHeights = node.children.map((child) => child.totalHeight || child.boxHeight);
+      node.height = node.boxHeight + options.levelGap + Math.max(...childHeights);
+      node.totalHeight = node.height;
+    }
+
+    function collectTreeRenderData(node, edges = [], nodes = []) {
+      if (!node) {
+        return { edges, nodes };
+      }
+      nodes.push(node);
+      node.children.forEach((child) => {
+        edges.push({
+          x1: node.centerX,
+          y1: node.y + node.boxHeight,
+          x2: child.centerX,
+          y2: child.y,
+        });
+        collectTreeRenderData(child, edges, nodes);
+      });
+      return { edges, nodes };
+    }
+
+    function renderSvgTree(tree, host, searchTerm = "") {
+      const emptyLabel = host.dataset.treeEmpty || "Tree unavailable";
+      if (!tree || !tree.label) {
+        host.innerHTML = `<div class="tree-empty">${escapeHtml(emptyLabel)}</div>`;
+        return;
+      }
+
+      const maxDepthRaw = host.dataset.treeMaxDepth;
+      const maxDepth = maxDepthRaw === "Infinity" ? Infinity : Number(maxDepthRaw || Infinity);
+      const options = { maxDepth, childGap: 28, levelGap: 74 };
+      const layout = buildTreeLayout(tree, options, 0);
+      if (!layout) {
+        host.innerHTML = `<div class="tree-empty">${escapeHtml(emptyLabel)}</div>`;
+        return;
+      }
+      placeTreeLayout(layout, 24, 24, options);
+      const renderData = collectTreeRenderData(layout);
+      const nodes = renderData.nodes;
+      const edges = renderData.edges;
+      const width = Math.ceil(layout.subtreeWidth + 48);
+      const height = Math.ceil(layout.height + 48);
+      const needle = String(searchTerm || "").trim().toLowerCase();
+      const state = host._treeState || (host._treeState = {
+        scale: 1,
+        offsetX: 0,
+        offsetY: 0,
+        minScale: 0.15,
+        maxScale: 12,
+        width,
+        height,
+      });
+      state.width = width;
+      state.height = height;
+      if (state.lastPointer === undefined) {
+        state.lastPointer = null;
+      }
+      const nodeMarkup = nodes.map((node) => {
+        const labelText = String(node.label || "");
+        const match = needle && labelText.toLowerCase().includes(needle);
+        const faded = needle && !match;
+        const content = `
+          <div xmlns="http://www.w3.org/1999/xhtml" class="tree-svg-label">
+            <span class="tree-svg-kind">${escapeHtml(node.role || "node")}</span>
+            <span>${escapeHtml(labelText)}</span>
+          </div>
+        `;
+        return `
+          <g class="tree-svg-node${match ? " is-match" : ""}${faded ? " is-faded" : ""}" data-role="${escapeHtml(node.role || "node")}" data-label="${escapeHtml(labelText)}">
+            <rect class="tree-svg-box" x="${node.x}" y="${node.y}" width="${node.boxWidth}" height="${node.boxHeight}" rx="12" ry="12"></rect>
+            <foreignObject x="${node.x}" y="${node.y}" width="${node.boxWidth}" height="${node.boxHeight}">
+              ${content}
+            </foreignObject>
+        </g>
+      `;
+      }).join("");
+      const edgeMarkup = edges.map((edge) => {
+        const midY = edge.y1 + Math.max(20, Math.min(34, options.levelGap / 2));
+        return `<path class="tree-svg-link" d="M ${edge.x1} ${edge.y1} V ${midY} H ${edge.x2} V ${edge.y2}"></path>`;
+      }).join("");
+      const transform = `translate(${state.offsetX}, ${state.offsetY}) scale(${state.scale})`;
+
+      host.innerHTML = `
+        <svg class="tree-svg" viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${escapeHtml(host.dataset.treeKind || "tree")} visualization">
+          <g class="tree-svg-viewport" transform="${transform}">
+            <g>${edgeMarkup}</g>
+            <g>${nodeMarkup}</g>
+          </g>
+        </svg>
+      `;
+      applyTreeTransform(host);
+    }
+
+    function applyTreeTransform(host) {
+      const svg = host.querySelector(".tree-svg");
+      const viewport = host.querySelector(".tree-svg-viewport");
+      if (!svg || !viewport) {
+        return;
+      }
+      const state = host._treeState;
+      if (!state) {
+        return;
+      }
+      viewport.setAttribute("transform", `translate(${state.offsetX}, ${state.offsetY}) scale(${state.scale})`);
+    }
+
+    function recenterTreeInHost(host) {
+      const state = host._treeState;
+      const svg = host.querySelector(".tree-svg");
+      const viewport = host.querySelector(".tree-svg-viewport");
+      if (!state || !svg || !viewport) {
+        return;
+      }
+      const hostRect = host.getBoundingClientRect();
+      const vpRect = viewport.getBoundingClientRect();
+      const svgRect = svg.getBoundingClientRect();
+      const viewBox = svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal : null;
+      if (!hostRect.width || !hostRect.height || !vpRect.width || !vpRect.height || !svgRect.width || !svgRect.height || !viewBox || !viewBox.width || !viewBox.height) {
+        return;
+      }
+
+      const hostCx = hostRect.left + hostRect.width / 2;
+      const hostCy = hostRect.top + hostRect.height / 2;
+      const vpCx = vpRect.left + vpRect.width / 2;
+      const vpCy = vpRect.top + vpRect.height / 2;
+      const deltaPxX = hostCx - vpCx;
+      const deltaPxY = hostCy - vpCy;
+
+      const pxPerTreeX = (svgRect.width / viewBox.width) * state.scale;
+      const pxPerTreeY = (svgRect.height / viewBox.height) * state.scale;
+      if (!pxPerTreeX || !pxPerTreeY) {
+        return;
+      }
+
+      state.offsetX += deltaPxX / pxPerTreeX;
+      state.offsetY += deltaPxY / pxPerTreeY;
+      applyTreeTransform(host);
+    }
+    function getTreePointFromClient(host, clientX, clientY) {
+      const svg = host.querySelector(".tree-svg");
+      if (!svg || !Number.isFinite(clientX) || !Number.isFinite(clientY)) {
+        return null;
+      }
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return null;
+      }
+      const viewBox = svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal : null;
+      const scaleX = viewBox && viewBox.width ? viewBox.width / rect.width : 1;
+      const scaleY = viewBox && viewBox.height ? viewBox.height / rect.height : 1;
+      const x = (clientX - rect.left) * scaleX + (viewBox ? viewBox.x : 0);
+      const y = (clientY - rect.top) * scaleY + (viewBox ? viewBox.y : 0);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        return null;
+      }
+      return { x, y };
+    }
+
+    function getTreeCenterPoint(host) {
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return null;
+      }
+      return getTreePointFromClient(host, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function getTreeViewportMetrics(host) {
+      const svg = host.querySelector(".tree-svg");
+      if (!svg) {
+        return null;
+      }
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) {
+        return null;
+      }
+      const viewBox = svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal : null;
+      const scaleX = viewBox && viewBox.width ? viewBox.width / rect.width : 1;
+      const scaleY = viewBox && viewBox.height ? viewBox.height / rect.height : 1;
+      const viewportWidth = Math.max(1, host.clientWidth * scaleX);
+      const viewportHeight = Math.max(1, host.clientHeight * scaleY);
+      const padPx = 16;
+      return {
+        viewportWidth,
+        viewportHeight,
+        padX: padPx * scaleX,
+        padY: padPx * scaleY,
+      };
+    }
+
+    function fitTreeToView(host) {
+      const state = host._treeState;
+      if (!state) {
+        return;
+      }
+      const metrics = getTreeViewportMetrics(host);
+      if (!metrics) {
+        state.scale = 1;
+        state.offsetX = 24;
+        state.offsetY = 24;
+        applyTreeTransform(host);
+        return;
+      }
+
+      const fitWidth = Math.max(1, metrics.viewportWidth - metrics.padX * 2);
+      const fitHeight = Math.max(1, metrics.viewportHeight - metrics.padY * 2);
+      const scale = Math.max(state.minScale, Math.min(state.maxScale, Math.min(fitWidth / state.width, fitHeight / state.height)));
+      state.scale = scale;
+
+      const visibleWidth = metrics.viewportWidth / scale;
+      const visibleHeight = metrics.viewportHeight / scale;
+      state.offsetX = (visibleWidth - state.width) / 2;
+      state.offsetY = (visibleHeight - state.height) / 2;
+      state.lastPointer = getTreeCenterPoint(host);
+      applyTreeTransform(host);
+      host.scrollLeft = 0;
+      host.scrollTop = 0;
+      recenterTreeInHost(host);
+    }
+
+    function zoomTree(host, delta, focusPoint = null) {
+      const state = host._treeState;
+      if (!state) {
+        return;
+      }
+      const currentScale = state.scale;
+      const nextScale = Math.max(state.minScale, Math.min(state.maxScale, currentScale * delta));
+      if (!Number.isFinite(nextScale) || Math.abs(nextScale - currentScale) < 1e-9) {
+        return;
+      }
+
+      const focus = focusPoint && Number.isFinite(focusPoint.x) && Number.isFinite(focusPoint.y)
+        ? focusPoint
+        : getTreeCenterPoint(host);
+
+      if (!focus) {
+        state.scale = nextScale;
+        applyTreeTransform(host);
+        return;
+      }
+
+      // Keep the point under cursor (or panel center) stable while zooming.
+      const worldX = focus.x / currentScale - state.offsetX;
+      const worldY = focus.y / currentScale - state.offsetY;
+      state.scale = nextScale;
+      state.offsetX = focus.x / nextScale - worldX;
+      state.offsetY = focus.y / nextScale - worldY;
+      applyTreeTransform(host);
+    }
+
+    function wireTreeControls(container) {
+      if (!container) {
+        return;
+      }
+      const panels = container.querySelectorAll(".tree-panel");
+      panels.forEach((panel) => {
+        const host = panel.querySelector(".tree-svg-host");
+        const expandBtn = panel.querySelector('[data-tree-action="expand"]');
+        const collapseBtn = panel.querySelector('[data-tree-action="collapse"]');
+        const zoomInBtn = panel.querySelector('[data-tree-action="zoom-in"]');
+        const zoomOutBtn = panel.querySelector('[data-tree-action="zoom-out"]');
+        const fitBtn = panel.querySelector('[data-tree-action="fit"]');
+        const search = panel.querySelector(".tree-search");
+        if (!host) {
+          return;
+        }
+        const attachPan = () => {
+          const svg = host.querySelector(".tree-svg");
+          if (!svg || svg._panBound) {
+            return;
+          }
+          svg._panBound = true;
+          let dragging = false;
+          let startX = 0;
+          let startY = 0;
+          let originX = 0;
+          let originY = 0;
+
+          const endDrag = () => {
+            if (!dragging) {
+              return;
+            }
+            dragging = false;
+            svg.classList.remove("is-dragging");
+          };
+
+          svg.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0) {
+              return;
+            }
+            const target = event.target;
+            if (target && target.closest && target.closest("foreignObject")) {
+              return;
+            }
+            const state = host._treeState;
+            if (!state) {
+              return;
+            }
+            const downPoint = getTreePointFromClient(host, event.clientX, event.clientY);
+            if (downPoint) {
+              state.lastPointer = downPoint;
+            }
+            dragging = true;
+            svg.classList.add("is-dragging");
+            startX = event.clientX;
+            startY = event.clientY;
+            originX = state.offsetX;
+            originY = state.offsetY;
+            svg.setPointerCapture(event.pointerId);
+            event.preventDefault();
+          });
+
+          svg.addEventListener("pointermove", (event) => {
+            const state = host._treeState;
+            if (!state) {
+              return;
+            }
+            const point = getTreePointFromClient(host, event.clientX, event.clientY);
+            if (point) {
+              state.lastPointer = point;
+            }
+            if (!dragging) {
+              return;
+            }
+            state.offsetX = originX + (event.clientX - startX) / state.scale;
+            state.offsetY = originY + (event.clientY - startY) / state.scale;
+            applyTreeTransform(host);
+          });
+
+          svg.addEventListener("pointerup", endDrag);
+          svg.addEventListener("pointerleave", endDrag);
+          svg.addEventListener("wheel", (event) => {
+            event.preventDefault();
+            const point = getTreePointFromClient(host, event.clientX, event.clientY);
+            if (point) {
+              const state = host._treeState;
+              if (state) {
+                state.lastPointer = point;
+              }
+            }
+            zoomTree(host, event.deltaY < 0 ? 1.2 : 1 / 1.2, point);
+          }, { passive: false });
+
+          svg.addEventListener("dblclick", (event) => {
+            event.preventDefault();
+            const point = getTreePointFromClient(host, event.clientX, event.clientY);
+            if (point) {
+              const state = host._treeState;
+              if (state) {
+                state.lastPointer = point;
+              }
+            }
+            zoomTree(host, 1.6, point);
+          });
+        };
+        const renderCurrent = () => {
+          const tree = parseTreeJsonValue(host.dataset.treeJson);
+          renderSvgTree(tree, host, search ? search.value : "");
+          attachPan();
+        };
+        host.dataset.treeMaxDepth = host.dataset.treeMaxDepth || "Infinity";
+        if (search) {
+          search.oninput = () => renderCurrent();
+        }
+        if (expandBtn) {
+          expandBtn.onclick = () => {
+            host.dataset.treeMaxDepth = "Infinity";
+            renderCurrent();
+          };
+        }
+        if (collapseBtn) {
+          collapseBtn.onclick = () => {
+            host.dataset.treeMaxDepth = "2";
+            renderCurrent();
+          };
+        }
+        if (zoomInBtn) {
+          zoomInBtn.onclick = () => {
+            const state = host._treeState;
+            const point = state && state.lastPointer ? state.lastPointer : getTreeCenterPoint(host);
+            zoomTree(host, 1.35, point);
+          };
+        }
+        if (zoomOutBtn) {
+          zoomOutBtn.onclick = () => {
+            const state = host._treeState;
+            const point = state && state.lastPointer ? state.lastPointer : getTreeCenterPoint(host);
+            zoomTree(host, 1 / 1.35, point);
+          };
+        }
+        if (fitBtn) {
+          fitBtn.onclick = () => fitTreeToView(host);
+        }
+        renderCurrent();
+        fitTreeToView(host);
+      });
+    }
+
+    wireTreeControls(document);
+
+    function renderFileCard(result, openByDefault) {
+      const verdictKey = String(result.verdict || "").toLowerCase();
+      const verdictText = verdictKey === "block" ? "MALICIOUS" : "BENIGN";
+      const evidenceCount = (result.flow_steps || []).filter((step) => step && step.evidence).length;
+      const bodyHtml = result.error ? `
+        <p class="error">The file was marked as malicious because analysis failed: ${escapeHtml(result.error)}</p>
+      ` : `
+        <div class="copy-block">
+          <h3>1. Quick Verdict</h3>
+          <div class="stat-grid">
+            <div class="metric"><div class="label">Verdict</div><div class="value">${String(result.verdict || "").toLowerCase() === "block" ? "Malicious" : "Benign"}</div></div>
+            <div class="metric"><div class="label">Confidence</div><div class="value">${Number(String(result.verdict || "").toLowerCase() === "block" ? (result.malicious_probability || 0) : (result.benign_probability || 0)).toFixed(4)}</div></div>
+            <div class="metric"><div class="label">Risk</div><div class="value">${escapeHtml(result.risk_level || "")}</div></div>
+            <div class="metric"><div class="label">Input Type</div><div class="value">${escapeHtml(result.input_type || "")}</div></div>
+            <div class="metric"><div class="label">Processing Status</div><div class="value">${escapeHtml(result.processing_status || "")}</div></div>
+            <div class="metric"><div class="label">Model Version</div><div class="value">${escapeHtml(result.model_version || "")}</div></div>
+            <div class="metric"><div class="label">ASTSM Applied</div><div class="value">${result.used_astsm ? "Yes" : "No"}</div></div>
+            <div class="metric"><div class="label">Opcode Extracted</div><div class="value">${Number(result.total_opcodes || 0) > 0 ? "Yes" : "No"}</div></div>
+          </div>
+        </div>
+
+        <div class="copy-block">
+          <h3>2. Why Flagged?</h3>
+          <div class="signal-list">
+            ${renderReasonList(result.quick_reasons, "No short reasons were generated for this sample.")}
+            ${result.dangerous_sinks && result.dangerous_sinks.length ? `<article class="signal"><div class="signal-title"><div><h4>Dangerous Sinks</h4><p class="meta-text">${escapeHtml(result.dangerous_sinks.join(", "))}</p></div></div></article>` : ""}
+            ${result.external_inputs && result.external_inputs.length ? `<article class="signal"><div class="signal-title"><div><h4>External Inputs</h4><p class="meta-text">${escapeHtml(result.external_inputs.join(", "))}</p></div></div></article>` : ""}
+          </div>
+        </div>
+
+        <div class="copy-block">
+          <h3>3. Pipeline Analysis</h3>
+          <div class="stat-grid">
+            <div class="metric"><div class="label">AST Nodes</div><div class="value">${escapeHtml(result.original_ast_nodes || 0)} &rarr; ${escapeHtml(result.simplified_ast_nodes || 0)}</div></div>
+            <div class="metric"><div class="label">AST Reduction</div><div class="value">${(Number(result.ast_reduction_ratio || 0) * 100).toFixed(2)}%</div></div>
+            <div class="metric"><div class="label">Opcode Length</div><div class="value">${escapeHtml(result.original_opcode_count || 0)} &rarr; ${escapeHtml(result.simplified_opcode_count || 0)}</div></div>
+            <div class="metric"><div class="label">Opcode Reduction</div><div class="value">${(Number(result.opcode_reduction_ratio || 0) * 100).toFixed(2)}%</div></div>
+          </div>
+          <div class="signal-list">${renderReductionStats(result.top_ast_reductions)}</div>
+        </div>
+
+        <div class="copy-block">
+          <h3>4. AST / ASTSM Comparison</h3>
+          <div class="stat-grid">
+            <div class="metric"><div class="label">AST Overview</div><div class="value">${escapeHtml(result.ast_overview?.total_nodes || 0)} / stmt ${escapeHtml(result.ast_overview?.statement_nodes || 0)} / expr ${escapeHtml(result.ast_overview?.expression_nodes || 0)} / scalar ${escapeHtml(result.ast_overview?.scalar_nodes || 0)}</div></div>
+            <div class="metric"><div class="label">AST Depth</div><div class="value">${escapeHtml(result.ast_overview?.max_depth || 0)}</div></div>
+            <div class="metric"><div class="label">ASTSM Overview</div><div class="value">${escapeHtml(result.astsm_overview?.total_nodes || 0)} / stmt ${escapeHtml(result.astsm_overview?.statement_nodes || 0)} / expr ${escapeHtml(result.astsm_overview?.expression_nodes || 0)} / scalar ${escapeHtml(result.astsm_overview?.scalar_nodes || 0)}</div></div>
+            <div class="metric"><div class="label">Q / R / Z</div><div class="value">${escapeHtml(result.q_size || 0)} / ${escapeHtml(result.r_size || 0)} / ${escapeHtml(result.z_size || 0)}</div></div>
+          </div>
+        </div>
+
+        <div class="copy-block"><h3>Pipeline Steps</h3><div class="pipeline-list">${renderPipeline(pipelineStepsFor(result))}</div></div>
+        <div class="copy-block"><h3>AST Tree</h3><div class="tree-panel"><div class="tree-toolbar"><div class="tree-toolbar-left"><div class="tree-title">AST structure</div><input class="tree-search" type="search" data-tree-search="ast" placeholder="Search AST nodes"></div><div class="tree-toolbar-controls"><button type="button" class="tree-action secondary" data-tree-action="zoom-out">Zoom -</button><button type="button" class="tree-action secondary" data-tree-action="zoom-in">Zoom +</button><button type="button" class="tree-action secondary" data-tree-action="fit">Fit to view</button><button type="button" class="tree-action" data-tree-action="expand">Expand all</button><button type="button" class="tree-action" data-tree-action="collapse">Collapse all</button></div></div>${createTreeHostMarkup(result.ast_tree, "ast", "AST unavailable")}</div></div>
+        <div class="copy-block"><h3>ASTSM Tree</h3><div class="tree-panel"><div class="tree-toolbar"><div class="tree-toolbar-left"><div class="tree-title">ASTSM structure</div><input class="tree-search" type="search" data-tree-search="astsm" placeholder="Search ASTSM nodes"></div><div class="tree-toolbar-controls"><button type="button" class="tree-action secondary" data-tree-action="zoom-out">Zoom -</button><button type="button" class="tree-action secondary" data-tree-action="zoom-in">Zoom +</button><button type="button" class="tree-action secondary" data-tree-action="fit">Fit to view</button><button type="button" class="tree-action" data-tree-action="expand">Expand all</button><button type="button" class="tree-action" data-tree-action="collapse">Collapse all</button></div></div>${createTreeHostMarkup(result.astsm_tree, "astsm", "ASTSM tree unavailable")}</div></div>
+        <div class="copy-block"><h3>5. Explainability</h3><div class="flow-list">${renderFlowSteps(result.flow_steps)}</div></div>
+        <div class="copy-block"><h3>Opcode Signals</h3><div class="signal-list">${renderSignals(result.suspicious_opcodes)}</div></div>
+        <div class="copy-block"><h3>6. Technical Detail</h3><div class="stat-grid"><div class="metric"><div class="label">Opcode Source</div><div class="value">${escapeHtml(result.opcode_mode || "")}</div></div><div class="metric"><div class="label">Sequence Length</div><div class="value">${escapeHtml(result.total_opcodes || 0)}</div></div><div class="metric"><div class="label">Scan Time</div><div class="value">${escapeHtml(result.scan_time_ms || 0)} ms</div></div></div>${result.rewritten_php_path ? `<p class="meta-text">Rewritten PHP: ${escapeHtml(result.rewritten_php_path)}</p>` : ""}<p class="meta-text">Stored path: ${escapeHtml(result.stored_path || "")}</p></div>
+      `;
+      return `
+        <details class="file-card" ${openByDefault ? "open" : ""}>
+          <summary>
+            <div class="file-card-head">
+              <div>
+                <h3>${escapeHtml(result.filename || "")}</h3>
+                <div class="mini-pills">
+                  <span class="mini-pill">Pipeline: ${escapeHtml(result.pipeline_mode || "")}</span>
+                  <span class="mini-pill">Source: ${escapeHtml(result.opcode_mode || "")}</span>
+                  <span class="mini-pill">Seq: ${escapeHtml(result.total_opcodes || 0)}</span>
+                  ${result.suspicious_opcodes && result.suspicious_opcodes.length ? `<span class="mini-pill warn">Signals: ${result.suspicious_opcodes.length}</span>` : ""}
+                  <span class="mini-pill danger">Evidence: ${evidenceCount}</span>
+                </div>
+              </div>
+              <span class="badge ${escapeHtml(result.verdict)}">${verdictText}</span>
+            </div>
+          </summary>
+          <div class="file-card-body">
+            ${bodyHtml}
+          </div>
+        </details>
+      `;
+    }
+
+    function renderReport(report) {
+      const results = report.results || [];
+      resultRoot.innerHTML = `
+        <section class="panel report-shell">
+          <div class="report-hero">
+            <h2>Report</h2>
+            <div class="report-meta-grid">
+              <div>Scan date: ${escapeHtml(report.generated_at || "")}</div>
+              <div>Pipeline: ${escapeHtml(report.pipeline_mode || "")}</div>
+              <div>Files analyzed: ${escapeHtml(report.files_analyzed || 0)} | Files infected: ${escapeHtml(report.files_infected || 0)}</div>
+            </div>
+          </div>
+          <div class="report-summary">
+            <div class="report-stat">
+              <div class="label">Files Analyzed</div>
+              <div class="value">${escapeHtml(report.files_analyzed || 0)}</div>
+            </div>
+            <div class="report-stat">
+              <div class="label">Malicious</div>
+              <div class="value">${escapeHtml(report.files_infected || 0)}</div>
+            </div>
+            <div class="report-stat">
+              <div class="label">Benign</div>
+              <div class="value">${escapeHtml(report.files_clean || 0)}</div>
+            </div>
+          </div>
+          <div class="results-list">
+            ${results.map((result, index) => renderFileCard(result, index === 0)).join("")}
+          </div>
+        </section>
+      `;
+      wireTreeControls(resultRoot);
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearError();
+
+      const hasFiles = !!(fileInput.files && fileInput.files.length > 0);
+      const hasText = !!(phpContentInput.value && phpContentInput.value.trim().length > 0);
+
+      if (!hasFiles && !hasText) {
+        showError("Please upload a PHP file or paste PHP content.");
+        return;
+      }
+
+      const files = Array.from(fileInput.files || []);
+      if (hasFiles) {
+        for (const file of files) {
+          if (!file.name.toLowerCase().endsWith(".php")) {
+            showError("Only .php files are accepted.");
+            return;
+          }
+        }
+      }
+
+      const formData = new FormData();
+      files.forEach((file) => formData.append("php_files", file));
+      formData.append("php_content", phpContentInput.value || "");
+      formData.append("php_content_name", document.getElementById("phpContentName").value || "pasted_input.php");
+
+      scanButton.disabled = true;
+      setProgress(0, "Preparing upload", `Queued ${files.length} file(s) and ${hasText ? "1 pasted snippet" : "0 pasted snippets"} for scanning.`);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", form.action, true);
+      xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+
+      xhr.upload.addEventListener("progress", function (event) {
+        if (event.lengthComputable) {
+          const uploadPercent = Math.max(5, Math.min(70, Math.round((event.loaded / event.total) * 70)));
+          setProgress(uploadPercent, "Uploading specimen", `Transferred ${event.loaded} of ${event.total} bytes.`);
+        } else {
+          setProgress(35, "Uploading specimen", "Sending the file to the server.");
+        }
+      });
+
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === XMLHttpRequest.HEADERS_RECEIVED) {
+          setProgress(80, "Running classifier", "The server is building the sequence and evaluating the EDRN model.");
+        }
+      };
+
+      xhr.onerror = function () {
+        scanButton.disabled = false;
+        showError("Upload failed. Please try again.");
+        setProgress(100, "Request failed", "The browser could not complete the upload.");
+      };
+
+      xhr.onload = function () {
+        scanButton.disabled = false;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const report = JSON.parse(xhr.responseText);
+          setProgress(100, "Inspection complete", "The scanner report was generated successfully.");
+          renderReport(report);
+          return;
+        }
+
+        let message = "The server could not process the file.";
+        try {
+          const payload = JSON.parse(xhr.responseText);
+          if (payload && payload.error) {
+            message = payload.error;
+          }
+        } catch (error) {
+        }
+        showError(message);
+        setProgress(100, "Inspection failed", message);
+      };
+
+      xhr.send(formData);
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

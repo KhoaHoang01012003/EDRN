@@ -21,12 +21,14 @@ python -m src.cli simplify-astsm --config configs/pipeline.yaml
 python -m src.cli extract-opcode --config configs/pipeline.yaml
 python -m src.cli train-word2vec --config configs/pipeline.yaml
 python -m src.cli build-features --config configs/pipeline.yaml
+python -m src.cli technique-stats --config configs/pipeline.yaml
 ```
 
 Run all stages:
 
 ```bash
 python -m src.cli run-all --config configs/pipeline.yaml
+```
 
 ## Web Upload Gate
 
@@ -42,6 +44,68 @@ The UI shows:
 - benign and malicious probabilities
 - extracted opcodes
 - top opcode signals that most increased the malicious score
+
+## Dataset Technique Statistics
+
+Count how many samples contain common PHP obfuscation or webshell indicators such as
+`base64_decode`, `eval`, `system`, `$_POST`, and file-write APIs:
+
+```bash
+python -m src.cli technique-stats --config configs/pipeline.yaml
+```
+
+To count only the exact training split saved in an EDRN checkpoint:
+
+```bash
+python -m src.cli technique-stats --config configs/pipeline.yaml --ckpt runs/edrn/best.pt --split train
+```
+
+The command writes `metadata/technique_stats_<split>.csv` and
+`metadata/technique_stats_<split>.json`.
+
+## Opcode Frequency Table
+
+To reproduce a paper-style table of the most frequent opcodes in normal PHP samples
+versus malicious webshell samples after cloning the repository:
+
+```bash
+git clone <repo-url>
+cd EDRN
+python -m pip install -e .
+python scripts/check_opcode_table.py --run-pipeline --clone-sources
+```
+
+The pipeline expects PHP samples in this layout:
+
+```text
+data/raw/benign/*.php
+data/raw/malicious/*.php
+```
+
+The command runs dataset preparation, AST parsing, ASTSM simplification, opcode
+extraction, and then prints the top opcode table. It also writes:
+
+```text
+metadata/opcode_top_table.csv
+metadata/opcode_top_table.json
+```
+
+If `data/raw` already exists, skip cloning and run:
+
+```bash
+python scripts/check_opcode_table.py --run-pipeline
+```
+
+To check only the demo artifact, pass it explicitly:
+
+```bash
+python scripts/check_opcode_table.py --demo-fallback demo_report/scan_results.json
+```
+
+You can also call the CLI command directly after opcodes have already been generated:
+
+```bash
+python -m src.cli opcode-table --config configs/pipeline.yaml --out-csv metadata/opcode_top_table.csv --out-json metadata/opcode_top_table.json
 ```
 
 ## WSL bootstrap

@@ -20,6 +20,14 @@ function Resolve-Python {
     if (Test-Path $venvPython) {
         return $venvPython
     }
+    $madocVenvPython = "E:\Madoc\EDRN-master (1)\.venv\Scripts\python.exe"
+    if (Test-Path $madocVenvPython) {
+        return $madocVenvPython
+    }
+    $sharedVenvPython = "E:\venv\Scripts\python.exe"
+    if (Test-Path $sharedVenvPython) {
+        return $sharedVenvPython
+    }
     $cmd = Get-Command python -ErrorAction SilentlyContinue
     if ($cmd) {
         return $cmd.Source

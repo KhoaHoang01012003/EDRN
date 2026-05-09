@@ -1,0 +1,16 @@
+project_root: E:\Madoc\EDRN-master (1)\EDRN-master
+
+paths:
+  raw_data: data/raw
+  repos_cache: data/repos_cache
+  ast_dir: data/interim/ast
+  astsm_dir: data/interim/ast_simplified
+  opcode_dir: data/interim/opcodes
+  processed_dir: data/processed
+  metadata_csv: metadata/samples.csv
+  opcode_vocab: metadata/opcode_vocab.json
+  parse_error_log: metadata/parse_errors.log
+  astsm_error_log: metadata/astsm_errors.log
+  clone_error_log: metadata/clone_errors.log
+  opcode_error_log: metadata/opcode_errors.log
+  opcode_stats: metadata/opcode_stats.json
